@@ -26,9 +26,30 @@ def _sci(value: float) -> str:
     return f"{mantissa}e{int(exponent)}"
 
 
+# Fields added after the first experiments were registered. They are left out
+# of the configuration hash while they hold their default value, so the hashes
+# (and caches) of earlier experiments stay valid.
+_ADDED_MODEL_FIELDS = {"input_normalization": "none"}
+_ADDED_TRAIN_FIELDS = {"lr_decay_rate": None, "weight_decay": 0.0}
+
+
+def _strip_added(d: dict[str, Any], added: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in d.items() if not (k in added and v == added[k])}
+
+
 def variant(spec: "ExperimentSpec", default_epochs: int = 100) -> str:
     """Regularisation and non-default training settings, for compact tables."""
-    parts = [] if spec.model.regularization() == "-" else [spec.model.regularization()]
+    parts = []
+    if spec.model.input_normalization != "none":
+        parts.append("entrada estandarizada")
+    if spec.model.regularization() != "-":
+        parts.append(spec.model.regularization())
+    if spec.train.optimizer != "adam" or spec.train.learning_rate != 1e-3:
+        parts.append(f"{spec.train.optimizer} lr={_sci(spec.train.learning_rate)}")
+    if spec.train.weight_decay:
+        parts.append(f"WD={_sci(spec.train.weight_decay)}")
+    if spec.train.lr_decay_rate is not None:
+        parts.append(f"lr×{spec.train.lr_decay_rate:g}/ép")
     if spec.train.early_stopping_patience is not None:
         parts.append(f"ES(p={spec.train.early_stopping_patience})")
     if spec.train.epochs != default_epochs:
@@ -48,6 +69,7 @@ class ModelConfig:
     batch_norm: bool = False
     dropout: float = 0.0
     l2: float = 0.0
+    input_normalization: str = "none"  # "none" | "standardize" (mu, sigma from train only)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "hidden_units", tuple(int(u) for u in self.hidden_units))
@@ -78,9 +100,15 @@ class TrainConfig:
     epochs: int = 100
     early_stopping_patience: int | None = None
     train_fraction: float = 1.0  # < 1 only for learning-curve diagnostics
+    lr_decay_rate: float | None = None  # exponential decay applied once per epoch (staircase)
+    weight_decay: float = 0.0  # decoupled weight decay, only for optimizer="adamw"
 
     def describe(self) -> str:
         parts = [f"{self.optimizer} lr={_sci(self.learning_rate)}", f"bs={self.batch_size}", f"ép={self.epochs}"]
+        if self.weight_decay:
+            parts.append(f"WD={_sci(self.weight_decay)}")
+        if self.lr_decay_rate is not None:
+            parts.append(f"lr×{self.lr_decay_rate:g}/ép")
         if self.early_stopping_patience is not None:
             parts.append(f"ES(p={self.early_stopping_patience})")
         if self.train_fraction < 1.0:
@@ -110,7 +138,11 @@ class ExperimentSpec:
     # -- serialisation ----------------------------------------------------
     def config_dict(self) -> dict[str, Any]:
         """Training-relevant configuration (enters the hash)."""
-        return {"model": asdict(self.model), "train": asdict(self.train), "seeds": list(self.seeds)}
+        return {
+            "model": _strip_added(asdict(self.model), _ADDED_MODEL_FIELDS),
+            "train": _strip_added(asdict(self.train), _ADDED_TRAIN_FIELDS),
+            "seeds": list(self.seeds),
+        }
 
     def narrative_dict(self) -> dict[str, Any]:
         return {
@@ -143,7 +175,8 @@ class ExperimentSpec:
         return hashlib.sha256(payload.encode()).hexdigest()[:16]
 
     def label(self) -> str:
-        return f"{self.model.architecture()} | {self.model.regularization()} | {self.train.describe()}"
+        norm = " | entrada estandarizada" if self.model.input_normalization != "none" else ""
+        return f"{self.model.architecture()}{norm} | {self.model.regularization()} | {self.train.describe()}"
 
 
 def config_diff(parent: ExperimentSpec | None, child: ExperimentSpec) -> list[dict[str, Any]]:

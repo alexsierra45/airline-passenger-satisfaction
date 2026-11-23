@@ -33,7 +33,7 @@ _LATEX_ESCAPES = {
     "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
     "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
     "→": r"$\rightarrow$", "±": r"$\pm$", "≈": r"$\approx$", "≤": r"$\leq$", "≥": r"$\geq$",
-    "·": r"$\cdot$", "−": "--",
+    "·": r"$\cdot$", "−": "--", "×": r"$\times$",
 }
 
 
@@ -321,7 +321,11 @@ def export_logbook(registry: Registry | None = None) -> None:
 
 
 def export_all(registry: Registry | None = None, figures: bool = True) -> None:
+    from .notebook_sync import sync_all
+
     registry = registry or default_registry()
+    synced = sync_all(registry)
+    print(f"Narrativa de los notebooks: {synced}")
     tables = export_experiment_tables(registry)
     notes = export_notes_table(registry)
     figs = (export_figures(registry) + export_data_figures()) if figures else []

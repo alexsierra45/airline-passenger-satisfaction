@@ -218,3 +218,27 @@ def plot_target_correlations(correlations: "pd.Series", title: str) -> plt.Figur
     ax.set_title(title)
     fig.tight_layout()
     return fig
+
+
+# Fixed categorical order for comparing several experiments in one chart.
+CATEGORICAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
+
+
+def plot_curves_comparison(
+    items: Sequence[tuple[str, Sequence[pd.DataFrame]]],
+    column: str = "val_loss",
+    ylabel: str = "Pérdida en validación (dev)",
+    title: str = "Comparación de la convergencia",
+) -> plt.Figure:
+    """Mean curve (over seeds) of ``column`` for several experiments in one panel."""
+    fig, ax = plt.subplots(figsize=(7.5, 4))
+    for (label, histories), color in zip(items, CATEGORICAL):
+        values = _stack(histories, column)
+        scale = 100 if "accuracy" in column else 1.0
+        _band(ax, values, color, label, scale=scale)
+    ax.set_xlabel("Época")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    return fig

@@ -48,6 +48,13 @@ class ExperimentResult:
     run_dir: Path
     cached: bool
 
+    def dev_probabilities(self) -> np.ndarray | None:
+        """Seeds x dev-examples matrix of predicted P(satisfied), if saved."""
+        files = [self.run_dir / f"dev_proba_seed{r['seed']}.npy" for r in self.per_seed]
+        if not all(f.exists() for f in files):
+            return None
+        return np.stack([np.load(f) for f in files])
+
     @property
     def diagnosis(self) -> Diagnosis:
         return diagnose_summary(self.summary)
@@ -87,7 +94,9 @@ def train_one_seed(spec: ExperimentSpec, seed: int, data: DevData, verbose: int 
     configure_determinism()
     keras.utils.set_random_seed(seed)
     train = subsample(data.train, spec.train.train_fraction)
-    model = build_mlp(spec.model, spec.train, data.input_dim, name=spec.exp_id)
+    steps_per_epoch = int(np.ceil(train.n / spec.train.batch_size))
+    model = build_mlp(spec.model, spec.train, data.input_dim, name=spec.exp_id,
+                      adapt_data=train.x, steps_per_epoch=steps_per_epoch)
     callbacks = []
     if spec.train.early_stopping_patience is not None:
         callbacks.append(keras.callbacks.EarlyStopping(
@@ -104,6 +113,7 @@ def train_one_seed(spec: ExperimentSpec, seed: int, data: DevData, verbose: int 
     train_loss, train_acc = model.evaluate(train.x, train.t, batch_size=4096, verbose=0)
     dev_loss, dev_acc = model.evaluate(data.dev.x, data.dev.t, batch_size=4096, verbose=0)
     best_epoch = int(history["val_loss"].idxmin()) if callbacks else len(history)
+    dev_proba = model.predict(data.dev.x, batch_size=4096, verbose=0).ravel()
     result = {
         "seed": seed,
         "train_loss": float(train_loss), "train_error": 1.0 - float(train_acc),
@@ -113,7 +123,9 @@ def train_one_seed(spec: ExperimentSpec, seed: int, data: DevData, verbose: int 
         "epochs_run": len(history), "best_epoch": best_epoch,
         "duration_s": duration, "n_params": int(model.count_params()), "n_train": train.n,
     }
-    return (result, history, model) if return_model else (result, history)
+    if return_model:
+        return result, history, dev_proba, model
+    return result, history, dev_proba
 
 
 def find_run_dir(exp_id: str, runs_dir: Path = config.RUNS_DIR) -> Path | None:
@@ -190,10 +202,11 @@ def run_experiment(spec: ExperimentSpec, data: DevData, registry: Registry | Non
 
     per_seed, histories = [], []
     for seed in spec.seeds:
-        result, history = train_one_seed(spec, seed, data)
+        result, history, dev_proba = train_one_seed(spec, seed, data)
         per_seed.append(result)
         histories.append(history)
         history.to_csv(run_dir / f"history_seed{seed}.csv")
+        np.save(run_dir / f"dev_proba_seed{seed}.npy", dev_proba.astype("float32"))
 
     summary = _summarise(per_seed, per_seed[0]["n_params"], data, per_seed[0]["n_train"])
     (run_dir / "metrics.json").write_text(json.dumps(
