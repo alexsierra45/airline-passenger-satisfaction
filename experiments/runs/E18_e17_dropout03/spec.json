@@ -1,0 +1,48 @@
+{
+  "spec": {
+    "exp_id": "E18",
+    "name": "e17_dropout03",
+    "cycle": 4,
+    "phase": "variance",
+    "parent": "E17",
+    "diagnosis": "E17: error de train 2,09 % (por debajo del Bayes), varianza +1,6 pp (significativa).",
+    "hypothesis": "Con la entrada estandarizada la red ajusta mejor el entrenamiento (memoriza). Más dropout debería cerrar parte de la brecha. En E11 el dropout 0,3 devolvía sesgo, pero ahora hay margen: el error de train está 0,9 pp por debajo del Bayes.",
+    "change": "Dropout 0,2 → 0,3 en todas las capas ocultas.",
+    "model": {
+      "hidden_units": [
+        128,
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "4b60ecdb6aac7dd6",
+  "changed_fields": [
+    {
+      "field": "model.dropout",
+      "from": 0.2,
+      "to": 0.3
+    }
+  ]
+}

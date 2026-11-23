@@ -1,0 +1,58 @@
+{
+  "spec": {
+    "exp_id": "E15",
+    "name": "e10_adamw",
+    "cycle": 3,
+    "phase": "variance",
+    "parent": "E10",
+    "diagnosis": "E10: varianza +0,9 pp (significativa) con Adam + L2 1e-4.",
+    "hypothesis": "Con Adam, el término L2 se suma al gradiente y queda dividido por la raíz de la media de los gradientes al cuadrado, así que su efecto real depende de cada peso. El weight decay desacoplado de AdamW encoge todos los pesos por igual y debería regularizar de forma más predecible.",
+    "change": "Adam + L2 1e-4 → AdamW con weight decay 1e-2 (se quita la L2 del coste). Es un único cambio conceptual: sustituir la regularización acoplada por la desacoplada.",
+    "model": {
+      "hidden_units": [
+        128,
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.2,
+      "l2": 0.0
+    },
+    "train": {
+      "optimizer": "adamw",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0,
+      "weight_decay": 0.01
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "bfa94bfde7026eb6",
+  "changed_fields": [
+    {
+      "field": "model.l2",
+      "from": 0.0001,
+      "to": 0.0
+    },
+    {
+      "field": "train.optimizer",
+      "from": "adam",
+      "to": "adamw"
+    },
+    {
+      "field": "train.weight_decay",
+      "from": 0.0,
+      "to": 0.01
+    }
+  ]
+}

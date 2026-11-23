@@ -1,0 +1,48 @@
+{
+  "spec": {
+    "exp_id": "E12",
+    "name": "e10_lr_decay",
+    "cycle": 3,
+    "phase": "optimization",
+    "parent": "E10",
+    "diagnosis": "E10: sesgo y varianza en el límite medible; error de dev ~4,05 %, estancado desde E08.",
+    "hypothesis": "Con lr constante, Adam sigue dando pasos del mismo tamaño cerca del mínimo. Reducirlo de forma exponencial debería afinar la convergencia final y reducir la dispersión entre semillas.",
+    "change": "Decaimiento exponencial del lr: lr = 1e-3 · 0,97^época (staircase, un escalón por época).",
+    "model": {
+      "hidden_units": [
+        128,
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.2,
+      "l2": 0.0001
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0,
+      "lr_decay_rate": 0.97
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "efdef0e08960af62",
+  "changed_fields": [
+    {
+      "field": "train.lr_decay_rate",
+      "from": null,
+      "to": 0.97
+    }
+  ]
+}

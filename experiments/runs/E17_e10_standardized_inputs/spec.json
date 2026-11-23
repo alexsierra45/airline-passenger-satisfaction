@@ -1,0 +1,48 @@
+{
+  "spec": {
+    "exp_id": "E17",
+    "name": "e10_standardized_inputs",
+    "cycle": 3,
+    "phase": "optimization",
+    "parent": "E10",
+    "diagnosis": "Las entradas vienen escaladas min-max a [0,1] (notebook del profesor): rangos comparables, pero no centradas (medias entre 0,1 y 0,9).",
+    "hypothesis": "Centrar y escalar con μ y σ de train vuelve la función de coste más isótropa. Como los rangos ya son comparables, se espera un efecto pequeño o nulo.",
+    "change": "Capa Normalization al inicio de la red, adaptada solo con la partición de entrenamiento (los mismos μ y σ se aplican a dev y test).",
+    "model": {
+      "hidden_units": [
+        128,
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.2,
+      "l2": 0.0001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "6d92009b664da4be",
+  "changed_fields": [
+    {
+      "field": "model.input_normalization",
+      "from": "none",
+      "to": "standardize"
+    }
+  ]
+}

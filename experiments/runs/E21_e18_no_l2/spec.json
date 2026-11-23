@@ -1,0 +1,48 @@
+{
+  "spec": {
+    "exp_id": "E21",
+    "name": "e18_no_l2",
+    "cycle": 4,
+    "phase": "variance",
+    "parent": "E18",
+    "diagnosis": "E18 combina dropout 0,3 y L2 1e-4; E19 mostró que más L2 perjudica.",
+    "hypothesis": "Con dropout 0,3 la L2 1e-4 podría ser redundante. Si al quitarla el error de dev no cambia de forma significativa, la red sin L2 es preferible por sencillez (un hiperparámetro menos).",
+    "change": "Se elimina la regularización L2 (1e-4 → 0).",
+    "model": {
+      "hidden_units": [
+        128,
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "b5a271f96ba8a6d7",
+  "changed_fields": [
+    {
+      "field": "model.l2",
+      "from": 0.0001,
+      "to": 0.0
+    }
+  ]
+}

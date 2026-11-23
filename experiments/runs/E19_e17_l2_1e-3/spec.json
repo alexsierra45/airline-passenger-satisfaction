@@ -1,0 +1,48 @@
+{
+  "spec": {
+    "exp_id": "E19",
+    "name": "e17_l2_1e-3",
+    "cycle": 4,
+    "phase": "variance",
+    "parent": "E17",
+    "diagnosis": "E17: error de train 2,09 % (por debajo del Bayes), varianza +1,6 pp (significativa).",
+    "hypothesis": "Una penalización L2 diez veces mayor limita la magnitud de los pesos y suaviza la frontera de decisión. Debería reducir la memorización a cambio de algo de sesgo.",
+    "change": "L2 1e-4 → 1e-3 en todas las capas.",
+    "model": {
+      "hidden_units": [
+        128,
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.2,
+      "l2": 0.001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "11aaec0764f67897",
+  "changed_fields": [
+    {
+      "field": "model.l2",
+      "from": 0.0001,
+      "to": 0.001
+    }
+  ]
+}

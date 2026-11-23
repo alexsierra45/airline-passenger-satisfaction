@@ -55,8 +55,8 @@ Ninguna decisión queda solo en la cabeza de alguien ni en una celda borrada:
 | Qué | Cómo | Dónde |
 |---|---|---|
 | Experimento (diagnóstico → hipótesis → cambio → resultado) | `run_experiment(ExperimentSpec(...), data)` | evento `run` + `experiments/runs/<ID>_*/` |
-| Conclusión y siguiente paso | `log_decision("E07", conclusion, next_step)` | evento `decision` |
-| Propiedad del problema, decisión, idea descartada, desviación | `log_note("N06", título, texto, kind=...)` | evento `note` |
+| Conclusión y siguiente paso | celda Markdown que empieza por `<!-- decision: E07 -->` | evento `decision` (al ejecutar `make report`) |
+| Propiedad del problema, decisión, idea descartada, desviación | celda Markdown que empieza por `<!-- note: N06 kind=property -->` | evento `note` (al ejecutar `make report`) |
 | Edición de la narrativa de un experimento ya ejecutado | automática | evento `spec_revision` (guarda la versión anterior) |
 | Acceso al conjunto de test | `load_test_split(reason)` | evento `test_access` |
 
@@ -67,11 +67,11 @@ Reglas:
 - **Test intocable.** `load_dev_splits()` solo expone train y dev. El test solo se carga con `load_test_split`, que bloquea un segundo acceso salvo que se fuerce explícitamente, y en ese caso también queda registrado.
 - Todo lo que hay en `report/tables`, `report/figures` y `docs/logbook.md` se genera desde el registro: no se edita a mano.
 
-Para añadir un experimento, se añade una celda en `02_model_development.ipynb` con su `ExperimentSpec` (padre, diagnóstico, hipótesis y cambio), se ejecuta y se registra la conclusión con `log_decision`.
+Para añadir un experimento, se añade una celda en `02_model_development.ipynb` con su `ExperimentSpec` (padre, diagnóstico, hipótesis y cambio), se ejecuta y se escribe la conclusión en una celda Markdown con el marcador `<!-- decision: Exx -->`.
 
 ## Estado actual
 
-Ciclos 1 y 2 completados sobre train/dev (E00–E11, diagnóstico L01–L04). La mejor configuración provisional es **E10**: `[128, 128, 128]` ReLU, dropout 0,2, L2 1e-4, Adam 1e-3, batch 64, 100 épocas, con un error de dev de 4,05 ± 0,26 %. El conjunto de test **no se ha utilizado**. Los siguientes pasos están en la nota N09 de [docs/logbook.md](docs/logbook.md).
+Ciclos 1–4 completados sobre train/dev (E00–E21, diagnóstico L01–L04) y análisis de errores en dev. El modelo final propuesto es **E18**: `[128, 128, 128]` ReLU, entrada estandarizada con μ y σ de train, dropout 0,3, L2 1e-4, Adam 1e-3, batch 64, 100 épocas, con un error de dev de 3,55 ± 0,04 %. El conjunto de test **no se ha utilizado**. Falta congelar el modelo final (`freeze_final_spec`) y ejecutar `notebooks/03_final_evaluation.ipynb` una única vez.
 
 ## Memoria (Overleaf)
 

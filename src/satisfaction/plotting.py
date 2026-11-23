@@ -242,3 +242,39 @@ def plot_curves_comparison(
     ax.legend(fontsize=8)
     fig.tight_layout()
     return fig
+
+
+def plot_error_confidence(mean_proba: np.ndarray, t: np.ndarray, errors_per_example: np.ndarray,
+                          n_seeds: int, title: str = "Confianza de los errores en dev") -> plt.Figure:
+    """Histogram of seed-averaged P(satisfied) for consistent vs sporadic errors."""
+    fig, ax = plt.subplots(figsize=(7, 3.8))
+    bins = np.linspace(0, 1, 21)
+    consistent = errors_per_example == n_seeds
+    sporadic = (errors_per_example > 0) & ~consistent
+    ax.hist(mean_proba[sporadic], bins=bins, color=CATEGORICAL[2], label="Errores esporádicos (algunas semillas)",
+            edgecolor="white", linewidth=1.5)
+    ax.hist(mean_proba[consistent], bins=bins, color=DEV_COLOR, alpha=0.85,
+            label=f"Errores consistentes (las {n_seeds} semillas)", edgecolor="white", linewidth=1.5)
+    ax.axvline(0.5, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2, label="Umbral 0,5")
+    ax.set_xlabel("P(satisfecho) media sobre semillas")
+    ax.set_ylabel("Ejemplos de dev")
+    ax.set_title(title)
+    ax.legend(fontsize=8)
+    ax.grid(axis="x", visible=False)
+    fig.tight_layout()
+    return fig
+
+
+def plot_feature_profile(profile: pd.DataFrame, title: str) -> plt.Figure:
+    """Horizontal bars of standardised mean differences (errors vs correct)."""
+    effect = profile["diferencia (σ)"][::-1]
+    fig, ax = plt.subplots(figsize=(7, 0.32 * len(effect) + 1.2))
+    colors = [DEV_COLOR if v > 0 else TRAIN_COLOR for v in effect.values]
+    ax.barh(range(len(effect)), effect.values, color=colors, height=0.65)
+    ax.set_yticks(range(len(effect)), effect.index, fontsize=8)
+    ax.axvline(0, color=REFERENCE_COLOR, linewidth=0.8)
+    ax.set_xlabel("Diferencia de medias errores − aciertos (en desviaciones típicas)")
+    ax.set_title(title)
+    ax.grid(axis="y", visible=False)
+    fig.tight_layout()
+    return fig

@@ -5,7 +5,10 @@
 \begin{itemize}
   \item El problema es en gran parte lineal (13,6\,\% de error con regresión logística), pero las interacciones entre atributos explican más de la mitad del error restante.
   \item Con unos 6.000 parámetros la red ya alcanza el error Bayesiano en entrenamiento. A partir de ahí el factor limitante es la varianza.
-  \item La varianza restante es de datos: la curva de aprendizaje no se ha aplanado con 20.714 ejemplos. La regularización solo traslada error entre sesgo y varianza, y el error de validación se estabiliza en torno al 4\,\%.
+  \item La varianza restante es de datos: la curva de aprendizaje no se ha aplanado con 20.714 ejemplos. Con las palancas clásicas (capacidad, iteraciones, L2, \emph{dropout}) la regularización solo trasladaba error entre sesgo y varianza, y el error de validación se estancó en torno al 4\,\% (ciclos 1 y 2).
+  \item La mejora más importante tras alcanzar el error Bayes en entrenamiento no ha venido de la arquitectura ni del optimizador, sino de la normalización: estandarizar las entradas con estadísticos de entrenamiento bajó el error de validación del 4,05\,\% al 3,72\,\%, y con más \emph{dropout} se llegó al 3,55\,\% (E18).
+  \item Los optimizadores alternativos (SGD con momentum, RMSprop, AdamW, decaimiento del lr) y la \emph{batch normalization} no mejoran a Adam en este problema. El análisis por componentes (E13, E14) apunta a que el momentum es la parte de Adam que estabiliza el entrenamiento.
+  \item El análisis de errores muestra que la red falla sobre todo con pasajeros satisfechos que viajan por motivos personales en clase \emph{Eco}. Lo que separa a E18 del error Bayes es mayoritariamente varianza; un conjunto de redes o más datos serían las vías de mejora.
   \item Con un conjunto de validación de 2.589 ejemplos, diferencias inferiores a $\sim$0,9\,pp entre entrenamientos aislados no son significativas. Entrenar con varias semillas ha evitado tomar decisiones basadas en ruido.
 \end{itemize}
 \pending{Resultado en test, comparación con el error Bayesiano y posibles mejoras.}

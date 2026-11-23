@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "exp_id": "E16",
+    "name": "e10_batchnorm",
+    "cycle": 3,
+    "phase": "optimization",
+    "parent": "E10",
+    "diagnosis": "E10 necesita ~100 épocas para llevar el error de train al nivel Bayes (E08 necesitó 200).",
+    "hypothesis": "Normalizar las preactivaciones de cada capa estabiliza las distribuciones que recibe la capa siguiente y debería acelerar el descenso del error de entrenamiento. No se espera que reduzca la varianza.",
+    "change": "BatchNormalization antes de la activación en cada capa oculta (Dense sin bias → BN → ReLU).",
+    "model": {
+      "hidden_units": [
+        128,
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": true,
+      "dropout": 0.2,
+      "l2": 0.0001
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "12999042a4e05b8f",
+  "changed_fields": [
+    {
+      "field": "model.batch_norm",
+      "from": false,
+      "to": true
+    }
+  ]
+}
