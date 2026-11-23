@@ -1,0 +1,142 @@
+"""Declarative description of an experiment.
+
+An :class:`ExperimentSpec` holds everything needed to reproduce a run
+(``model`` + ``train`` + ``seeds``) together with the reasoning that motivated
+it (``diagnosis`` -> ``hypothesis`` -> ``change``). Only the reproducibility
+part enters the configuration hash; the narrative can be revised without
+retraining, and every revision is kept in the registry.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass, field, fields
+from typing import Any, Literal
+
+Phase = Literal["baseline", "bias", "variance", "optimization", "diagnostic", "finetune"]
+PHASES: tuple[str, ...] = ("baseline", "bias", "variance", "optimization", "diagnostic", "finetune")
+
+
+@dataclass(frozen=True)
+class ModelConfig:
+    """Architecture of a fully connected binary classifier."""
+
+    hidden_units: tuple[int, ...] = (16,)
+    activation: str = "relu"
+    initializer: str = "he_normal"
+    batch_norm: bool = False
+    dropout: float = 0.0
+    l2: float = 0.0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "hidden_units", tuple(int(u) for u in self.hidden_units))
+
+    def architecture(self) -> str:
+        """Short architecture label, e.g. ``27-[64,32]-1``."""
+        hidden = ",".join(str(u) for u in self.hidden_units)
+        return f"[{hidden}]" if hidden else "[] (logística)"
+
+    def regularization(self) -> str:
+        parts = []
+        if self.batch_norm:
+            parts.append("BN")
+        if self.dropout:
+            parts.append(f"DO={self.dropout:g}")
+        if self.l2:
+            parts.append(f"L2={self.l2:g}")
+        return ", ".join(parts) if parts else "-"
+
+
+@dataclass(frozen=True)
+class TrainConfig:
+    """Optimisation hyper-parameters."""
+
+    optimizer: str = "adam"
+    learning_rate: float = 1e-3
+    batch_size: int = 64
+    epochs: int = 100
+    early_stopping_patience: int | None = None
+    train_fraction: float = 1.0  # < 1 only for learning-curve diagnostics
+
+    def describe(self) -> str:
+        parts = [f"{self.optimizer} lr={self.learning_rate:g}", f"bs={self.batch_size}", f"ép={self.epochs}"]
+        if self.early_stopping_patience is not None:
+            parts.append(f"ES(p={self.early_stopping_patience})")
+        if self.train_fraction < 1.0:
+            parts.append(f"train={self.train_fraction:.0%}")
+        return ", ".join(parts)
+
+
+@dataclass(frozen=True)
+class ExperimentSpec:
+    exp_id: str
+    name: str
+    cycle: int
+    phase: Phase
+    parent: str | None
+    diagnosis: str
+    hypothesis: str
+    change: str
+    model: ModelConfig = field(default_factory=ModelConfig)
+    train: TrainConfig = field(default_factory=TrainConfig)
+    seeds: tuple[int, ...] = (0, 1, 2, 3, 4)
+
+    def __post_init__(self) -> None:
+        if self.phase not in PHASES:
+            raise ValueError(f"phase must be one of {PHASES}, got {self.phase!r}")
+        object.__setattr__(self, "seeds", tuple(int(s) for s in self.seeds))
+
+    # -- serialisation ----------------------------------------------------
+    def config_dict(self) -> dict[str, Any]:
+        """Training-relevant configuration (enters the hash)."""
+        return {"model": asdict(self.model), "train": asdict(self.train), "seeds": list(self.seeds)}
+
+    def narrative_dict(self) -> dict[str, Any]:
+        return {
+            "diagnosis": self.diagnosis,
+            "hypothesis": self.hypothesis,
+            "change": self.change,
+        }
+
+    def identity_dict(self) -> dict[str, Any]:
+        return {
+            "exp_id": self.exp_id,
+            "name": self.name,
+            "cycle": self.cycle,
+            "phase": self.phase,
+            "parent": self.parent,
+        }
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**self.identity_dict(), **self.narrative_dict(), **self.config_dict()}
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> "ExperimentSpec":
+        model = ModelConfig(**d["model"])
+        train = TrainConfig(**d["train"])
+        keys = {f.name for f in fields(cls)} - {"model", "train", "seeds"}
+        return cls(**{k: d[k] for k in keys}, model=model, train=train, seeds=tuple(d["seeds"]))
+
+    def config_hash(self, *fingerprints: str) -> str:
+        payload = json.dumps({"config": self.config_dict(), "data": list(fingerprints)}, sort_keys=True)
+        return hashlib.sha256(payload.encode()).hexdigest()[:16]
+
+    def label(self) -> str:
+        return f"{self.model.architecture()} | {self.model.regularization()} | {self.train.describe()}"
+
+
+def config_diff(parent: ExperimentSpec | None, child: ExperimentSpec) -> list[dict[str, Any]]:
+    """List the configuration fields that differ between parent and child."""
+    if parent is None:
+        return []
+    diffs = []
+    for section in ("model", "train"):
+        p, c = asdict(getattr(parent, section)), asdict(getattr(child, section))
+        for key in c:
+            if p.get(key) != c[key]:
+                diffs.append({"field": f"{section}.{key}", "from": p.get(key), "to": c[key]})
+    # Seeds are a measurement choice, not a model change, but still recorded.
+    if parent.seeds != child.seeds:
+        diffs.append({"field": "seeds", "from": list(parent.seeds), "to": list(child.seeds)})
+    return diffs

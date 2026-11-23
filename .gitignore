@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project specific ---
+# Model weights: only the final model is versioned
+models/*.keras
+!models/final_model.keras
+experiments/runs/**/*.keras
+# LaTeX build artefacts (the report is compiled in Overleaf)
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.synctex.gz
+report/*.fdb_latexmk
+report/*.fls
+report/*.pdf

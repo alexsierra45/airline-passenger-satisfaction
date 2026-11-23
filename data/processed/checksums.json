@@ -1,0 +1,8 @@
+{
+  "source": "notebooks/01_PreparingSatisfactionDataset.ipynb",
+  "created": "2026-11-23T21:29:32+00:00",
+  "files": {
+    "SatisfactionPreparedCleanAttributes.csv": "07f770558633d9a81a8b84ab32e8a1ff75c7b150848318e9c4cf2f9fa272146e",
+    "SatisfactionBinaryEncodedClasses.csv": "b7fe5baea406f2520639bdf2643c4e6cdc976da2d088b0f28e0dc3393bd9a7b0"
+  }
+}

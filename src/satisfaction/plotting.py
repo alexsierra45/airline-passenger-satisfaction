@@ -1,0 +1,204 @@
+"""Figures for the notebooks and the LaTeX report (one consistent style).
+
+Colour roles (fixed, never cycled): train = blue, dev = orange, test = aqua;
+reference levels (Bayes error / target accuracy) are drawn as a dashed neutral
+line. Figures go to ``report/figures`` as vector PDF so the report is
+self-contained, and optionally as PNG next to the run that produced them.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Sequence
+
+import matplotlib
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from . import config
+
+TRAIN_COLOR = "#2a78d6"
+DEV_COLOR = "#eb6834"
+TEST_COLOR = "#1baf7a"
+REFERENCE_COLOR = "#52514e"
+TEXT_PRIMARY = "#0b0b0b"
+TEXT_SECONDARY = "#52514e"
+GRID_COLOR = "#e4e3df"
+SEQUENTIAL_BLUES = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
+
+
+def apply_style() -> None:
+    matplotlib.rcParams.update(
+        {
+            "figure.dpi": 110,
+            "savefig.dpi": 200,
+            "savefig.bbox": "tight",
+            "font.size": 10,
+            "axes.titlesize": 11,
+            "axes.labelsize": 10,
+            "axes.edgecolor": GRID_COLOR,
+            "axes.labelcolor": TEXT_SECONDARY,
+            "axes.titlecolor": TEXT_PRIMARY,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.grid": True,
+            "grid.color": GRID_COLOR,
+            "grid.linewidth": 0.8,
+            "xtick.color": TEXT_SECONDARY,
+            "ytick.color": TEXT_SECONDARY,
+            "legend.frameon": False,
+            "lines.linewidth": 1.8,
+            "pdf.fonttype": 42,
+        }
+    )
+
+
+apply_style()
+
+
+def save_figure(fig: plt.Figure, name: str, extra_dirs: Sequence[Path] = ()) -> Path:
+    """Save ``fig`` as PDF in report/figures (and PNG in each of ``extra_dirs``)."""
+    config.REPORT_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    pdf_path = config.REPORT_FIGURES_DIR / f"{name}.pdf"
+    fig.savefig(pdf_path)
+    for d in extra_dirs:
+        Path(d).mkdir(parents=True, exist_ok=True)
+        fig.savefig(Path(d) / f"{name}.png")
+    return pdf_path
+
+
+def _stack(histories: Sequence[pd.DataFrame], column: str) -> np.ndarray:
+    """Seeds x epochs matrix, NaN-padded (early stopping gives ragged runs)."""
+    n_epochs = max(len(h) for h in histories)
+    out = np.full((len(histories), n_epochs), np.nan)
+    for i, h in enumerate(histories):
+        out[i, : len(h)] = h[column].to_numpy()
+    return out
+
+
+def _band(ax, values: np.ndarray, color: str, label: str, scale: float = 1.0) -> None:
+    epochs = np.arange(1, values.shape[1] + 1)
+    mean = np.nanmean(values, axis=0) * scale
+    std = np.nanstd(values, axis=0) * scale
+    ax.plot(epochs, mean, color=color, label=label)
+    if values.shape[0] > 1:
+        ax.fill_between(epochs, mean - std, mean + std, color=color, alpha=0.18, linewidth=0)
+
+
+def plot_learning_curves(
+    histories: Sequence[pd.DataFrame],
+    title: str,
+    bayes_error: float = config.BAYES_ERROR,
+) -> plt.Figure:
+    """Accuracy and loss per epoch, mean ± std over seeds."""
+    fig, (ax_acc, ax_loss) = plt.subplots(1, 2, figsize=(10, 3.6))
+    _band(ax_acc, _stack(histories, "binary_accuracy"), TRAIN_COLOR, "Entrenamiento", scale=100)
+    _band(ax_acc, _stack(histories, "val_binary_accuracy"), DEV_COLOR, "Validación (dev)", scale=100)
+    ax_acc.axhline(100 * (1 - bayes_error), color=REFERENCE_COLOR, linestyle="--", linewidth=1.2,
+                   label=f"Objetivo {100 * (1 - bayes_error):.0f} % (error Bayes)")
+    ax_acc.set_xlabel("Época")
+    ax_acc.set_ylabel("Binary accuracy (%)")
+    ax_acc.set_title("Acierto")
+    ax_acc.legend(loc="lower right")
+
+    _band(ax_loss, _stack(histories, "loss"), TRAIN_COLOR, "Entrenamiento")
+    _band(ax_loss, _stack(histories, "val_loss"), DEV_COLOR, "Validación (dev)")
+    ax_loss.set_xlabel("Época")
+    ax_loss.set_ylabel("Binary cross-entropy")
+    ax_loss.set_title("Pérdida")
+    ax_loss.legend(loc="upper right")
+
+    n = len(histories)
+    fig.suptitle(f"{title}  ·  media ± desv. típica sobre {n} semilla{'s' if n > 1 else ''}",
+                 color=TEXT_PRIMARY, fontsize=11)
+    fig.tight_layout()
+    return fig
+
+
+def plot_bias_variance(
+    rows: Sequence[tuple[str, dict]],
+    title: str = "Descomposición del error por experimento",
+    bayes_error: float = config.BAYES_ERROR,
+) -> plt.Figure:
+    """Dumbbell chart: train error (blue) → dev error (orange) per experiment.
+
+    Distance from the Bayes line to the blue dot is the avoidable bias; the
+    length of the grey connector is the variance.
+    """
+    labels = [label for label, _ in rows]
+    tr = np.array([s["train_error_mean"] for _, s in rows]) * 100
+    tr_sd = np.array([s["train_error_std"] for _, s in rows]) * 100
+    dv = np.array([s["dev_error_mean"] for _, s in rows]) * 100
+    dv_sd = np.array([s["dev_error_std"] for _, s in rows]) * 100
+    y = np.arange(len(rows))[::-1]
+
+    fig, ax = plt.subplots(figsize=(8, 0.42 * len(rows) + 1.4))
+    ax.hlines(y, np.minimum(tr, dv), np.maximum(tr, dv), color=GRID_COLOR, linewidth=3, zorder=1)
+    ax.errorbar(tr, y, xerr=tr_sd, fmt="o", color=TRAIN_COLOR, markersize=7, capsize=0,
+                markeredgecolor="white", markeredgewidth=1.5, label="Error de entrenamiento", zorder=3)
+    ax.errorbar(dv, y, xerr=dv_sd, fmt="o", color=DEV_COLOR, markersize=7, capsize=0,
+                markeredgecolor="white", markeredgewidth=1.5, label="Error de validación (dev)", zorder=3)
+    ax.axvline(100 * bayes_error, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2,
+               label=f"Error Bayes ({100 * bayes_error:.0f} %)")
+    for yi, d in zip(y, dv):
+        ax.annotate(f"{d:.2f}", (d, yi), xytext=(8, 0), textcoords="offset points",
+                    va="center", fontsize=8, color=TEXT_SECONDARY)
+    ax.set_yticks(y, labels)
+    ax.set_xlabel("Error (%)")
+    ax.set_xlim(left=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_title(title)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14 - 0.2 / max(len(rows), 1)), ncol=3)
+    fig.tight_layout()
+    return fig
+
+
+def plot_training_size_curve(
+    sizes: Sequence[int],
+    rows: Sequence[dict],
+    title: str = "Curva de aprendizaje frente al tamaño del entrenamiento",
+    bayes_error: float = config.BAYES_ERROR,
+) -> plt.Figure:
+    """Train/dev error as a function of the number of training examples."""
+    fig, ax = plt.subplots(figsize=(6.5, 3.8))
+    for key, color, label in (("train", TRAIN_COLOR, "Entrenamiento"), ("dev", DEV_COLOR, "Validación (dev)")):
+        mean = np.array([r[f"{key}_error_mean"] for r in rows]) * 100
+        std = np.array([r[f"{key}_error_std"] for r in rows]) * 100
+        ax.plot(sizes, mean, marker="o", markersize=6, color=color, label=label)
+        ax.fill_between(sizes, mean - std, mean + std, color=color, alpha=0.18, linewidth=0)
+    ax.axhline(100 * bayes_error, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2,
+               label=f"Error Bayes ({100 * bayes_error:.0f} %)")
+    ax.set_xlabel("Ejemplos de entrenamiento")
+    ax.set_ylabel("Error (%)")
+    ax.set_ylim(bottom=0)
+    ax.set_title(title)
+    ax.legend()
+    fig.tight_layout()
+    return fig
+
+
+def plot_confusion_matrix(cm: np.ndarray, class_names: Sequence[str], title: str) -> plt.Figure:
+    """Confusion matrix with counts and row-normalised percentages."""
+    from matplotlib.colors import LinearSegmentedColormap
+
+    cmap = LinearSegmentedColormap.from_list("blues", SEQUENTIAL_BLUES)
+    row_pct = cm / cm.sum(axis=1, keepdims=True)
+    fig, ax = plt.subplots(figsize=(5, 4.2))
+    ax.imshow(row_pct, cmap=cmap, vmin=0, vmax=1)
+    ax.grid(False)
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            color = "white" if row_pct[i, j] > 0.55 else TEXT_PRIMARY
+            ax.text(j, i, f"{cm[i, j]}\n({100 * row_pct[i, j]:.1f} %)", ha="center", va="center",
+                    color=color, fontsize=11)
+    ax.set_xticks(range(len(class_names)), class_names)
+    ax.set_yticks(range(len(class_names)), class_names)
+    ax.set_xlabel("Clase predicha")
+    ax.set_ylabel("Clase real")
+    ax.set_title(title)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    fig.tight_layout()
+    return fig

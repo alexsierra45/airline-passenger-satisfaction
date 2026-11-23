@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "satisfaction"
+version = "0.1.0"
+description = "Deep neural network that predicts airline passenger satisfaction (MUIA, RNA y RL - práctica temas 1 y 2)"
+requires-python = ">=3.11"
+# Pinned runtime dependencies live in requirements.txt
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
