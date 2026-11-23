@@ -1,0 +1,11 @@
+\section{Conclusiones}
+\label{sec:conclusions}
+
+\pending{Redactar al terminar. Puntos ya establecidos en el proceso de diseño:}
+\begin{itemize}
+  \item El problema es en gran parte lineal (13,6\,\% de error con regresión logística), pero las interacciones entre atributos explican más de la mitad del error restante.
+  \item Con unos 6.000 parámetros la red ya alcanza el error Bayesiano en entrenamiento. A partir de ahí el factor limitante es la varianza.
+  \item La varianza restante es de datos: la curva de aprendizaje no se ha aplanado con 20.714 ejemplos. La regularización solo traslada error entre sesgo y varianza, y el error de validación se estabiliza en torno al 4\,\%.
+  \item Con un conjunto de validación de 2.589 ejemplos, diferencias inferiores a $\sim$0,9\,pp entre entrenamientos aislados no son significativas. Entrenar con varias semillas ha evitado tomar decisiones basadas en ruido.
+\end{itemize}
+\pending{Resultado en test, comparación con el error Bayesiano y posibles mejoras.}

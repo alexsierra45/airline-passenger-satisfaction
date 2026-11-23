@@ -1,0 +1,114 @@
+\section{Proceso de diseño}
+\label{sec:design}
+
+\subsection{Metodología}
+
+\paragraph{Receta sesgo/varianza.} El diseño sigue el ciclo iterativo de construcción de redes profundas~\cite{ng_mlyearning,goodfellow2016}. Tras cada experimento el error se descompone respecto al error Bayesiano $E_{\text{Bayes}}=3\,\%$:
+\begin{align*}
+\text{sesgo evitable} &= E_{\text{train}} - E_{\text{Bayes}}, &
+\text{varianza} &= E_{\text{dev}} - E_{\text{train}}.
+\end{align*}
+Si domina el sesgo se aumenta la capacidad o se mejora la optimización (más neuronas o capas, más épocas). Si domina la varianza se regulariza (\emph{early stopping}, L2, \emph{dropout}) o se aumentan los datos. Corregido el problema dominante, se vuelve a diagnosticar y se repite el ciclo.
+
+\paragraph{Un cambio por experimento.} Cada experimento parte de otro anterior (su \emph{padre}) y, como norma, modifica un único hiperparámetro, de modo que la variación del error se le puede atribuir. Cuando hay varias alternativas para el mismo diagnóstico (p.\,ej. varios regularizadores), se prueban por separado como hermanos y después se combinan las que funcionan. El código compara automáticamente la configuración de cada experimento con la de su padre y registra los campos modificados.
+
+\paragraph{Medida del ruido.} Con 2.589 ejemplos de validación, el error estándar de una tasa de error del 5\,\% es de 0,43 puntos porcentuales (pp); cada ejemplo mal clasificado vale 0,039\,pp. Por tanto, diferencias inferiores a $\sim$0,9\,pp entre dos entrenamientos aislados no son distinguibles del azar (nota N02). En consecuencia:
+\begin{itemize}
+  \item cada configuración se entrena con \textbf{5 semillas} distintas y se informa media $\pm$ desviación típica;
+  \item el sesgo evitable o la varianza se consideran \textbf{significativos} solo si superan dos veces su error estándar de muestreo (marcados con $^{*}$ en las tablas);
+  \item dos experimentos se comparan contrastando la diferencia de su error medio en dev con la variabilidad entre semillas.
+\end{itemize}
+
+\paragraph{Configuración común.} Salvo que se indique otra cosa, todas las redes son perceptrones multicapa con activación ReLU e inicialización He~\cite{he2015delving} en las capas ocultas, y una neurona sigmoide de salida. Se optimizan con Adam~\cite{kingma2015adam} (tasa de aprendizaje $10^{-3}$), \emph{batch} de 64 y 100 épocas, con Keras~\cite{chollet2015keras} 3.15 sobre TensorFlow 2.21. Las métricas finales de entrenamiento y validación se calculan en modo inferencia (sin \emph{dropout}) al terminar el entrenamiento.
+
+\paragraph{Uso de los conjuntos.} Entrenamiento para ajustar pesos; validación para diagnosticar, comparar arquitecturas y, en su caso, decidir la parada temprana; test una sola vez al final (sección~\ref{sec:final}). La parada temprana usa el conjunto de validación para elegir la época, y eso es también selección de modelo: por eso la estimación imparcial del error solo puede venir del conjunto de test.
+
+\paragraph{Trazabilidad.} Cada experimento queda en un registro de solo adición (\code{experiments/registry.jsonl}) con su identificador, su padre, el diagnóstico que lo motiva, la hipótesis, el cambio, la configuración completa, el \emph{commit} del código y los resultados por semilla. El registro también recoge las propiedades del problema descubiertas, las decisiones de diseño y las ideas descartadas (apéndice~\ref{app:log}). Un identificador ya usado no puede reutilizarse con otra configuración. Las tablas y figuras de esta memoria se generan a partir de ese registro.
+
+\subsection{Líneas base}
+\label{sec:baselines}
+
+\textbf{E00: regresión logística.} Una red sin capas ocultas (27 entradas y una neurona sigmoide, 28 parámetros) equivale a una regresión logística. Mide cuánto del problema es linealmente separable. Alcanza un error del 12,57\,\% en entrenamiento y del 13,57\,\% en validación, frente al 43,9\,\% del clasificador trivial. Gran parte del problema es lineal, pero el sesgo evitable (+9,6\,pp) es enorme.
+
+\textbf{E01: una capa oculta de 16 neuronas.} Introducir no linealidad baja el error de entrenamiento del 12,6\,\% al 5,4\,\% y el de validación al 5,8\,\%: más de la mitad del error lineal se debe a interacciones entre atributos. El sesgo evitable (+2,4\,pp) sigue siendo significativo y la varianza (+0,4\,pp) no lo es, así que el problema dominante es el sesgo. E01 es el punto de partida del primer ciclo.
+
+\input{tables/cycle_0}
+
+\subsection{Ciclo 1}
+
+\subsubsection{Fase de sesgo: capacidad de la red}
+
+Para reducir el sesgo se aumenta la capacidad de uno en uno: primero la anchura y después la profundidad.
+
+\begin{itemize}
+  \item \textbf{E02} (\code{[64]}): cuadruplicar la anchura de la capa oculta baja el error de entrenamiento al 4,20\,\% y el de validación al 4,93\,\%. El sesgo (+1,2\,pp) sigue siendo significativo.
+  \item \textbf{E03} (\code{[64,64]}): una segunda capa oculta lleva el error de entrenamiento al 3,02\,\%, el nivel Bayesiano, y el sesgo deja de ser significativo. A cambio aparece una varianza significativa de +1,7\,pp: el error de validación apenas baja (4,73\,\%) y la pérdida en validación empeora. En las curvas (figura~\ref{fig:curves-e03}) la pérdida de validación alcanza su mínimo entre las épocas 34 y 67, según la semilla, y después crece mientras la de entrenamiento sigue bajando: es sobreajuste.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{curves_E03}
+  \caption{E03 (\code{[64,64]}, sin regularización): acierto y pérdida por época (media $\pm$ desviación típica sobre 5 semillas). El acierto de entrenamiento se mide durante la época, con la red en modo entrenamiento.}
+  \label{fig:curves-e03}
+\end{figure}
+
+\textbf{Propiedad del problema.} Con unos 6.000 parámetros la red ya tiene capacidad suficiente para alcanzar el error Bayesiano en entrenamiento. A partir de aquí, más capacidad sin regularización solo puede aumentar la varianza.
+
+\subsubsection{Fase de varianza: regularización}
+
+Partiendo de E03 se prueban por separado los tres regularizadores clásicos y después se combinan los que mejor funcionan:
+
+\begin{itemize}
+  \item \textbf{E04, \emph{early stopping}} (paciencia 15 sobre la pérdida de validación): para en torno a la época 47 y mejora la pérdida de validación (0,129 $\to$ 0,117), pero no el acierto (4,78\,\% de error). Lo que gana en varianza lo pierde en sesgo (error de entrenamiento del 3,77\,\%).
+  \item \textbf{E05, L2 $=10^{-4}$}: error de validación del 4,47\,\% y la mitad de dispersión entre semillas.
+  \item \textbf{E06, \emph{dropout} 0,2}~\cite{srivastava2014dropout}: el mejor de los tres por separado, con un 4,40\,\% de error en validación y la mejor pérdida.
+  \item \textbf{E07, \emph{dropout} 0,2 + L2 $10^{-4}$}: la varianza baja hasta +0,5\,pp, ya no significativa, con un error de validación del 4,35\,\%. El coste es que el error de entrenamiento sube al 3,82\,\% y el sesgo (+0,8\,pp) vuelve a ser significativo.
+\end{itemize}
+
+Ninguna de las diferencias de E04--E07 frente a E03 es significativa por separado (la mayor, $-0{,}33$\,pp con E06, frente a un umbral de 0,42\,pp). El patrón, sin embargo, es consistente: todos los regularizadores reducen la brecha entre entrenamiento y validación a cambio de error de entrenamiento, y el error de validación se queda en el 4,3--4,8\,\%.
+
+\input{tables/cycle_1}
+
+\paragraph{Diagnóstico: curva de aprendizaje.} Para saber si la varianza restante es reducible, la configuración de E06 se reentrena con el 10\,\%, 25\,\%, 50\,\% y 75\,\% del conjunto de entrenamiento (experimentos L01--L04, tabla~\ref{tab:diagnostics}). El error de validación baja de forma monótona con el número de ejemplos (7,8\,\% $\to$ 5,8\,\% $\to$ 5,2\,\% $\to$ 4,7\,\% $\to$ 4,4\,\%) y aún no se ha aplanado, mientras que el de entrenamiento se mantiene en torno al 3\,\% (figura~\ref{fig:learning-curve}). \textbf{La varianza restante se debe a la falta de datos} (nota N06): más ejemplos la reducirían. Añadir datos externos (el fichero de entrenamiento completo de Kaggle, con unos 104.000 pasajeros) se ha descartado porque el enunciado fija el conjunto de datos (nota N07).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\textwidth]{learning_curve_size_E06}
+  \caption{Error de entrenamiento y de validación en función del número de ejemplos de entrenamiento (configuración E06, 5 semillas por punto).}
+  \label{fig:learning-curve}
+\end{figure}
+
+\input{tables/diagnostics}
+
+\subsection{Ciclo 2}
+
+E07 deja el problema dominante de nuevo en el sesgo. El segundo ciclo devuelve capacidad a la red \emph{manteniendo} la regularización.
+
+\subsubsection{Fase de sesgo con regularización}
+
+\begin{itemize}
+  \item \textbf{E08} (\code{[128,128]}, \emph{dropout} 0,2, L2 $10^{-4}$): duplicar la anchura baja el error de entrenamiento al 3,42\,\% y el de validación al 4,18\,\%, con la menor dispersión entre semillas hasta ese momento. El sesgo (+0,4\,pp) sigue siendo significativo y la pérdida de entrenamiento no ha convergido en la época 100.
+  \item \textbf{E09} (E08 con 200 épocas): el error de entrenamiento llega al nivel Bayesiano (3,07\,\%), lo que indica que el sesgo de E08 era de optimización. El error de validación apenas cambia (4,13\,\%).
+  \item \textbf{E10} (\code{[128,128,128]}, 100 épocas): una tercera capa también elimina el sesgo (3,11\,\%) y da el menor error de validación de todos los experimentos: \textbf{4,05 $\pm$ 0,26\,\%}. Igual que en E09, la varianza vuelve a ser significativa (+0,9\,pp).
+\end{itemize}
+
+\subsubsection{Fase de varianza}
+
+\textbf{E11} sube el \emph{dropout} de E10 a 0,3. La varianza deja de ser significativa, pero reaparece el sesgo (3,63\,\% en entrenamiento) y el error de validación empeora ligeramente (4,27\,\%, diferencia no significativa).
+
+\input{tables/cycle_2}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{bias_variance_all}
+  \caption{Error de entrenamiento (azul) y de validación (naranja) de todos los experimentos de diseño; las barras indican $\pm$ una desviación típica sobre semillas. La distancia de la línea discontinua (error Bayes) al punto azul es el sesgo evitable, y la longitud del conector gris es la varianza.}
+  \label{fig:bias-variance-all}
+\end{figure}
+
+\subsection{Estado actual del diseño}
+
+Desde E08, todas las configuraciones con capacidad suficiente y regularización (E08--E11) tienen un error de validación entre el 4,05\,\% y el 4,27\,\%, sin diferencias significativas entre ellas, aunque repartan de forma distinta el error entre sesgo y varianza (figura~\ref{fig:bias-variance-all}). Junto con la curva de aprendizaje, esto indica que el límite práctico con los 20.714 ejemplos disponibles está en torno al \textbf{4\,\%}, aproximadamente 1\,pp por encima del error Bayesiano y atribuible a la falta de datos (nota N08).
+
+La mejor configuración provisional es \textbf{E10}: tres capas ocultas de 128 neuronas ReLU, \emph{dropout} 0,2, L2 $10^{-4}$, Adam ($10^{-3}$), \emph{batch} 64 y 100 épocas.
+
+\pending{Fase de optimización sobre E10 (tamaño de \emph{batch}, tasa de aprendizaje con decaimiento; \emph{batch normalization} solo como ayuda a la optimización), análisis de errores en validación y comparación final de candidatos (a igualdad estadística, el más sencillo). Después, congelar el modelo final con \code{freeze\_final\_spec} y evaluarlo una única vez en test.}

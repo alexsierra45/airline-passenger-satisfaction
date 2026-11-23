@@ -62,7 +62,7 @@ def save_figure(fig: plt.Figure, name: str, extra_dirs: Sequence[Path] = ()) -> 
     """Save ``fig`` as PDF in report/figures (and PNG in each of ``extra_dirs``)."""
     config.REPORT_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     pdf_path = config.REPORT_FIGURES_DIR / f"{name}.pdf"
-    fig.savefig(pdf_path)
+    fig.savefig(pdf_path, metadata={"CreationDate": None, "ModDate": None})  # reproducible bytes
     for d in extra_dirs:
         Path(d).mkdir(parents=True, exist_ok=True)
         fig.savefig(Path(d) / f"{name}.png")
@@ -201,5 +201,20 @@ def plot_confusion_matrix(cm: np.ndarray, class_names: Sequence[str], title: str
     ax.set_title(title)
     for spine in ax.spines.values():
         spine.set_visible(False)
+    fig.tight_layout()
+    return fig
+
+
+def plot_target_correlations(correlations: "pd.Series", title: str) -> plt.Figure:
+    """Horizontal bars of each attribute's correlation with the target."""
+    corr = correlations.sort_values()
+    colors = [TRAIN_COLOR if v >= 0 else DEV_COLOR for v in corr.values]
+    fig, ax = plt.subplots(figsize=(7, 0.24 * len(corr) + 1.2))
+    ax.barh(range(len(corr)), corr.values, color=colors, height=0.7)
+    ax.set_yticks(range(len(corr)), corr.index, fontsize=8)
+    ax.axvline(0, color=REFERENCE_COLOR, linewidth=0.8)
+    ax.set_xlabel("Correlación de Pearson con satisfaction")
+    ax.grid(axis="y", visible=False)
+    ax.set_title(title)
     fig.tight_layout()
     return fig
