@@ -142,12 +142,13 @@ def plot_bias_variance(
                 markeredgecolor="white", markeredgewidth=1.5, label="Error de validación (dev)", zorder=3)
     ax.axvline(100 * bayes_error, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2,
                label=f"Error Bayes ({100 * bayes_error:.0f} %)")
-    for yi, d in zip(y, dv):
-        ax.annotate(f"{d:.2f}", (d, yi), xytext=(8, 0), textcoords="offset points",
+    for yi, d, sd in zip(y, dv, dv_sd):
+        ax.annotate(f"{d:.2f}", (d + sd, yi), xytext=(6, 0), textcoords="offset points",
                     va="center", fontsize=8, color=TEXT_SECONDARY)
     ax.set_yticks(y, labels)
     ax.set_xlabel("Error (%)")
-    ax.set_xlim(left=0)
+    # Dot plot: no zero baseline needed; keep the Bayes line in view.
+    ax.set_xlim(left=max(0.0, np.floor(min((tr - tr_sd).min(), 100 * bayes_error) - 0.5)))
     ax.grid(axis="y", visible=False)
     ax.set_title(title)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14 - 0.2 / max(len(rows), 1)), ncol=3)

@@ -1,0 +1,46 @@
+{
+  "spec": {
+    "exp_id": "E04",
+    "name": "mlp_64_64_es",
+    "cycle": 1,
+    "phase": "variance",
+    "parent": "E03",
+    "diagnosis": "E03: sesgo evitable +0,0 pp, varianza +1,7 pp (significativa); la pérdida de dev sube a partir de las épocas 34-67.",
+    "hypothesis": "Parar en el mínimo de la pérdida de dev evita la fase de sobreajuste sin tocar la arquitectura. El error de entrenamiento subirá algo y el de dev debería bajar.",
+    "change": "Early stopping sobre val_loss con paciencia 15 y restore_best_weights (máximo 100 épocas).",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "e83ca78771c9dfe8",
+  "changed_fields": [
+    {
+      "field": "train.early_stopping_patience",
+      "from": null,
+      "to": 15
+    }
+  ]
+}

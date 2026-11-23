@@ -1,0 +1,46 @@
+{
+  "spec": {
+    "exp_id": "L03",
+    "name": "learning_curve_50pct",
+    "cycle": 1,
+    "phase": "diagnostic",
+    "parent": "E06",
+    "diagnosis": "Tras E04-E06 la varianza se queda en ~1 pp con cualquier regularizador.",
+    "hypothesis": "Si la brecha train-dev se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.",
+    "change": "Misma configuración que E06 entrenada con el 50% del conjunto de entrenamiento.",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.2,
+      "l2": 0.0
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 0.5
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "6f7ba65ceeb2dcbf",
+  "changed_fields": [
+    {
+      "field": "train.train_fraction",
+      "from": 1.0,
+      "to": 0.5
+    }
+  ]
+}

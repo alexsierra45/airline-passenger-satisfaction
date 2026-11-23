@@ -18,6 +18,26 @@ Phase = Literal["baseline", "bias", "variance", "optimization", "diagnostic", "f
 PHASES: tuple[str, ...] = ("baseline", "bias", "variance", "optimization", "diagnostic", "finetune")
 
 
+def _sci(value: float) -> str:
+    """Compact number: 0.0001 -> '1e-4', 0.0005 -> '5e-4', 0.2 -> '0.2'."""
+    if value >= 0.01:
+        return f"{value:g}"
+    mantissa, exponent = f"{value:.0e}".split("e")
+    return f"{mantissa}e{int(exponent)}"
+
+
+def variant(spec: "ExperimentSpec", default_epochs: int = 100) -> str:
+    """Regularisation and non-default training settings, for compact tables."""
+    parts = [] if spec.model.regularization() == "-" else [spec.model.regularization()]
+    if spec.train.early_stopping_patience is not None:
+        parts.append(f"ES(p={spec.train.early_stopping_patience})")
+    if spec.train.epochs != default_epochs:
+        parts.append(f"{spec.train.epochs} ép.")
+    if spec.train.train_fraction < 1.0:
+        parts.append(f"train {spec.train.train_fraction:.0%}")
+    return ", ".join(parts) if parts else "-"
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     """Architecture of a fully connected binary classifier."""
@@ -44,7 +64,7 @@ class ModelConfig:
         if self.dropout:
             parts.append(f"DO={self.dropout:g}")
         if self.l2:
-            parts.append(f"L2={self.l2:g}")
+            parts.append(f"L2={_sci(self.l2)}")
         return ", ".join(parts) if parts else "-"
 
 
@@ -60,7 +80,7 @@ class TrainConfig:
     train_fraction: float = 1.0  # < 1 only for learning-curve diagnostics
 
     def describe(self) -> str:
-        parts = [f"{self.optimizer} lr={self.learning_rate:g}", f"bs={self.batch_size}", f"ép={self.epochs}"]
+        parts = [f"{self.optimizer} lr={_sci(self.learning_rate)}", f"bs={self.batch_size}", f"ép={self.epochs}"]
         if self.early_stopping_patience is not None:
             parts.append(f"ES(p={self.early_stopping_patience})")
         if self.train_fraction < 1.0:

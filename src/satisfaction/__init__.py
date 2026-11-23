@@ -8,4 +8,4 @@ plotting, reporting. Import what you need explicitly, e.g.
 import os as _os
 
 # Silence TensorFlow C++ info/warning logs (CPU feature notices, GPU probing).
-_os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+_os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")

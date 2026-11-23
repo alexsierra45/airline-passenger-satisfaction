@@ -1,0 +1,51 @@
+{
+  "spec": {
+    "exp_id": "E03",
+    "name": "mlp_64_64",
+    "cycle": 1,
+    "phase": "bias",
+    "parent": "E02",
+    "diagnosis": "E02: sesgo evitable +1,2 pp (significativo), varianza +0,7 pp (no significativa).",
+    "hypothesis": "Una segunda capa oculta permite componer las características de la primera (interacciones de orden superior entre servicios, clase y tipo de viaje) con pocos parámetros extra; debería bajar el error de entrenamiento más que seguir ensanchando una sola capa.",
+    "change": "Se añade una segunda capa oculta de 64 neuronas ReLU: [64] → [64, 64].",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "c280ae91269c4376",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        64
+      ],
+      "to": [
+        64,
+        64
+      ]
+    }
+  ]
+}

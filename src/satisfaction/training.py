@@ -57,7 +57,11 @@ class ExperimentResult:
         pct = lambda k: f"{100 * s[k + '_mean']:.2f} ± {100 * s[k + '_std']:.2f}"  # noqa: E731
         origin = "resultados en caché (no se reentrena)" if self.cached else "entrenado ahora"
         return (
-            f"**{self.spec.exp_id} — {self.spec.name}** · {self.spec.label()} · "
+            f"#### {self.spec.exp_id} — {self.spec.name} (padre: {self.spec.parent or '—'})\n\n"
+            f"- *Diagnóstico previo:* {self.spec.diagnosis}\n"
+            f"- *Hipótesis:* {self.spec.hypothesis}\n"
+            f"- *Cambio:* {self.spec.change}\n\n"
+            f"{self.spec.label()} · "
             f"{s['n_params']:,} parámetros · {s['n_seeds']} semillas · {origin}\n\n"
             f"| | Error (%) | Pérdida |\n|---|---|---|\n"
             f"| Entrenamiento | {pct('train_error')} | {s['train_loss_mean']:.4f} |\n"
@@ -157,11 +161,10 @@ def run_experiment(spec: ExperimentSpec, data: DevData, registry: Registry | Non
                 f"{spec.exp_id} ya existe ({existing_dir.name}) con otra configuración o nombre. "
                 "Cualquier cambio requiere un ID nuevo: los experimentos registrados son inmutables.")
         if (existing_dir / "metrics.json").exists():
-            if stored["spec"] != spec.to_dict():
+            previous = {k: stored["spec"][k] for k in spec.narrative_dict()}
+            if previous != spec.narrative_dict():
                 registry.append("spec_revision", {
-                    "exp_id": spec.exp_id,
-                    "previous": {k: stored["spec"][k] for k in spec.narrative_dict()},
-                    "current": spec.narrative_dict()})
+                    "exp_id": spec.exp_id, "previous": previous, "current": spec.narrative_dict()})
                 stored["spec"] = spec.to_dict()
                 (existing_dir / "spec.json").write_text(json.dumps(stored, indent=2, ensure_ascii=False) + "\n")
             result = load_result(spec.exp_id, runs_dir)
@@ -224,3 +227,25 @@ def _present(result: ExperimentResult, show: bool, plot: bool, export_figure: bo
             plt.show()
         else:
             plt.close(fig)
+
+
+def freeze_final_spec(exp_id: str, seed: int, justification: str, registry: Registry | None = None) -> Path:
+    """Freeze the chosen configuration before touching the test set.
+
+    Writes ``experiments/final_spec.json`` (refusing to overwrite it) and
+    records the decision as a ``note`` in the registry.
+    """
+    from .tracking import log_note
+
+    registry = registry or default_registry()
+    if config.FINAL_SPEC_FILE.exists():
+        raise FileExistsError("final_spec.json ya existe: el modelo final ya está congelado.")
+    spec = load_spec(exp_id)
+    if spec is None:
+        raise KeyError(f"{exp_id} has not been run")
+    config.FINAL_SPEC_FILE.write_text(json.dumps(
+        {"exp_id": exp_id, "seed": seed, "justification": justification, "spec": spec.to_dict()},
+        indent=2, ensure_ascii=False) + "\n")
+    log_note("FINAL", f"Modelo final congelado: {exp_id} (semilla {seed})", justification,
+             kind="decision", registry=registry)
+    return config.FINAL_SPEC_FILE

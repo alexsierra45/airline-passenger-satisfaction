@@ -1,0 +1,54 @@
+{
+  "spec": {
+    "exp_id": "E10",
+    "name": "mlp_128_128_128_dropout_l2",
+    "cycle": 2,
+    "phase": "bias",
+    "parent": "E08",
+    "diagnosis": "E08: sesgo evitable +0,4 pp (significativo); la pérdida de entrenamiento no ha convergido en la época 100.",
+    "hypothesis": "Una tercera capa oculta aumenta la capacidad de composición. Con dropout y L2 debería bajar el sesgo sin disparar la varianza.",
+    "change": "Tercera capa oculta de 128 neuronas: [128, 128] → [128, 128, 128].",
+    "model": {
+      "hidden_units": [
+        128,
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.2,
+      "l2": 0.0001
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "f4683dffd03ee841",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        128,
+        128
+      ],
+      "to": [
+        128,
+        128,
+        128
+      ]
+    }
+  ]
+}

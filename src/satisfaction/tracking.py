@@ -144,7 +144,7 @@ def log_note(
     kind: NoteKind = "property",
     registry: Registry | None = None,
     show: bool = True,
-) -> dict[str, Any]:
+) -> None:
     """Record a project-level fact, decision, discarded idea or deviation."""
     if kind not in NOTE_KIND_LABELS:
         raise ValueError(f"kind must be one of {list(NOTE_KIND_LABELS)}")
@@ -157,7 +157,6 @@ def log_note(
             f"> **{note_id} · {NOTE_KIND_LABELS[kind]} — {title}** "
             f"*({_status_suffix(status, record['revision'])})*\n>\n> {text}"
         )
-    return record
 
 
 def log_decision(
@@ -166,7 +165,7 @@ def log_decision(
     next_step: str,
     registry: Registry | None = None,
     show: bool = True,
-) -> dict[str, Any]:
+) -> None:
     """Record what was learnt from ``exp_id`` and what will be tried next."""
     registry = registry or default_registry()
     if registry.latest("run", exp_id=exp_id) is None:
@@ -179,7 +178,6 @@ def log_decision(
             f"**Conclusión {exp_id}** *({_status_suffix(status, record['revision'])})*: {conclusion}\n\n"
             f"**Siguiente paso:** {next_step}"
         )
-    return record
 
 
 def iter_runs(registry: Registry | None = None) -> Iterable[dict[str, Any]]:

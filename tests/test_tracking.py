@@ -39,6 +39,7 @@ def test_run_is_cached_and_registered_once(tiny_data, spec, tmp_path):
     second = _run(spec, tiny_data, tmp_path, registry)
     assert not first.cached and second.cached
     assert len(registry.events("run")) == 1
+    assert registry.events("spec_revision") == []  # unchanged narrative is not a revision
     assert second.summary == first.summary
 
 

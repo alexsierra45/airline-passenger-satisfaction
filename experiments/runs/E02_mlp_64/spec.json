@@ -1,0 +1,49 @@
+{
+  "spec": {
+    "exp_id": "E02",
+    "name": "mlp_64",
+    "cycle": 1,
+    "phase": "bias",
+    "parent": "E01",
+    "diagnosis": "E01: sesgo evitable +2,4 pp (significativo), varianza +0,4 pp (no significativa).",
+    "hypothesis": "Con 16 neuronas la capa oculta limita la variedad de combinaciones de atributos que se pueden representar. Cuadruplicar la anchura debería reducir el error de entrenamiento.",
+    "change": "Anchura de la capa oculta 16 → 64 neuronas.",
+    "model": {
+      "hidden_units": [
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "0b54edbba43472d3",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        16
+      ],
+      "to": [
+        64
+      ]
+    }
+  ]
+}
