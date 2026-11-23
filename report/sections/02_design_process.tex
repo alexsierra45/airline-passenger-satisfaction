@@ -3,7 +3,7 @@
 
 \subsection{Metodología}
 
-\paragraph{Receta sesgo/varianza.} El error esperado de un modelo se descompone en un término de sesgo, uno de varianza y uno irreducible, debido al ruido de los datos~\cite{geman1992}: $\mathcal{E} = \mathcal{E}_{\text{sesgo}} + \mathcal{E}_{\text{varianza}} + \mathcal{E}_{\text{irreducible}}$. Como el entrenamiento no se repite sobre muchos conjuntos de datos distintos, se usa la simplificación práctica de Ng~\cite{ng_mlyearning}: el error irreducible es el error Bayesiano de referencia, $E_{\text{Bayes}}=3\,\%$, y los otros dos términos se estiman a partir de los errores de entrenamiento y de validación:
+\paragraph{Receta sesgo/varianza.} El error esperado de un modelo se descompone en un término de sesgo, uno de varianza y uno irreducible, debido al ruido de los datos~\cite{geman1992}: $\mathcal{E} = \mathcal{E}_{\text{sesgo}} + \mathcal{E}_{\text{varianza}} + \mathcal{E}_{\text{irreducible}}$. Como el entrenamiento no se repite sobre muchos conjuntos de datos distintos, se usa la simplificación práctica de Ng~\cite{ng_mlyearning}: el error irreducible es el error Bayesiano de referencia, $E_{\text{Bayes}}=3$\,\%, y los otros dos términos se estiman a partir de los errores de entrenamiento y de validación:
 \begin{align*}
 \text{sesgo evitable} &= E_{\text{train}} - E_{\text{Bayes}}, &
 \text{varianza} &= E_{\text{dev}} - E_{\text{train}}.

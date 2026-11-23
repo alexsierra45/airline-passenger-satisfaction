@@ -5,6 +5,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\spanishdeactivate{<>} % babel-spanish activa < y >, que forest/TikZ usan en sus opciones (edge={->})
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
@@ -39,6 +40,13 @@
 \newcommand{\assignment}{Práctica de los Temas 1 y 2}
 \newcommand{\degree}{\pending{titulación}}
 \newcommand{\groupnumber}{\pending{nº de grupo}}
-\newcommand{\authors}{\pending{Nombre Apellido 1 \\ Nombre Apellido 2}}
-\newcommand{\emails}{\pending{correo1@alumnos.upm.es \\ correo2@alumnos.upm.es}}
+% \pending no admite \\ en su argumento: un \pending por línea.
+\newcommand{\authors}{%
+  \pending{Nombre Apellido 1} \\
+  \pending{Nombre Apellido 2}%
+}
+\newcommand{\emails}{%
+  \pending{correo1@alumnos.upm.es} \\
+  \pending{correo2@alumnos.upm.es}%
+}
 \newcommand{\reportdate}{4 de diciembre de 2026}
