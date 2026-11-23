@@ -41,7 +41,7 @@ def variant(spec: "ExperimentSpec", default_epochs: int = 100) -> str:
     """Regularisation and non-default training settings, for compact tables."""
     parts = []
     if spec.model.input_normalization != "none":
-        parts.append("entrada estandarizada")
+        parts.append("ent. estand.")
     if spec.model.regularization() != "-":
         parts.append(spec.model.regularization())
     if spec.train.optimizer != "adam" or spec.train.learning_rate != 1e-3:

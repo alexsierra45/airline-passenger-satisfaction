@@ -13,6 +13,10 @@
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
+\usepackage{tabularx}
+% Columna flexible alineada a la izquierda. Se define aquí, en el preámbulo, porque
+% su especificación usa '>' y babel-spanish lo activa dentro del documento.
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \usepackage{float}
 \usepackage{caption}
 \usepackage{subcaption}

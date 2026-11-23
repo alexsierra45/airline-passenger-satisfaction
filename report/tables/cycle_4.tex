@@ -2,17 +2,17 @@
 \begin{table}[htbp]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llllrcccc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}lllYrcccc@{}}
 \toprule
-ID & Fase & Arquitectura & Regularización / entrenamiento & Parámetros & Error train (\%) & Error dev (\%) & Sesgo evit. (pp) & Varianza (pp) \\
+ID & Fase & Arquitectura & Regularización / entrenamiento & Parám. & Train (\%) & Dev (\%) & Sesgo (pp) & Var. (pp) \\
 \midrule
-E18 & Varianza & [128,128,128] & entrada estandarizada, DO=0.3, L2=1e-4 & 36.792 & 2,68 $\pm$ 0,10 & 3,55 $\pm$ 0,04 & --0,32 & +0,87$^{*}$ \\
-E19 & Varianza & [128,128,128] & entrada estandarizada, DO=0.2, L2=1e-3 & 36.792 & 3,46 $\pm$ 0,10 & 3,97 $\pm$ 0,23 & +0,46$^{*}$ & +0,51 \\
-E20 & Varianza & [128,128,128] & entrada estandarizada, DO=0.4, L2=1e-4 & 36.792 & 3,05 $\pm$ 0,11 & 3,68 $\pm$ 0,23 & +0,05 & +0,62 \\
-E21 & Varianza & [128,128,128] & entrada estandarizada, DO=0.3 & 36.792 & 2,42 $\pm$ 0,12 & 3,82 $\pm$ 0,12 & --0,58 & +1,40$^{*}$ \\
+E18 & Varianza & [128,128,128] & ent. estand., DO=0.3, L2=1e-4 & 36.792 & 2,68 $\pm$ 0,10 & 3,55 $\pm$ 0,04 & --0,32 & +0,87$^{*}$ \\
+E19 & Varianza & [128,128,128] & ent. estand., DO=0.2, L2=1e-3 & 36.792 & 3,46 $\pm$ 0,10 & 3,97 $\pm$ 0,23 & +0,46$^{*}$ & +0,51 \\
+E20 & Varianza & [128,128,128] & ent. estand., DO=0.4, L2=1e-4 & 36.792 & 3,05 $\pm$ 0,11 & 3,68 $\pm$ 0,23 & +0,05 & +0,62 \\
+E21 & Varianza & [128,128,128] & ent. estand., DO=0.3 & 36.792 & 2,42 $\pm$ 0,12 & 3,82 $\pm$ 0,12 & --0,58 & +1,40$^{*}$ \\
 \bottomrule
-\end{tabular}
-\caption{Experimentos del ciclo 4. Media $\pm$ desviación típica sobre semillas; error Bayes de referencia 3\,\%. $^{*}$: supera dos veces el error estándar de muestreo (significativo).}
+\end{tabularx}
+\caption{Experimentos del ciclo 4. Train y Dev: error en \%. Sesgo: sesgo evitable; Var.: varianza. Media $\pm$ desviación típica sobre semillas; error Bayes de referencia 3\,\%. $^{*}$: supera dos veces el error estándar de muestreo (significativo).}
 \label{tab:cycle4}
 \end{table}

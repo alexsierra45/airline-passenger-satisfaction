@@ -2,10 +2,10 @@
 \begin{table}[htbp]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llllrcccc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}lllYrcccc@{}}
 \toprule
-ID & Fase & Arquitectura & Regularización / entrenamiento & Parámetros & Error train (\%) & Error dev (\%) & Sesgo evit. (pp) & Varianza (pp) \\
+ID & Fase & Arquitectura & Regularización / entrenamiento & Parám. & Train (\%) & Dev (\%) & Sesgo (pp) & Var. (pp) \\
 \midrule
 E01 & Línea base & [16] & - & 465 & 5,36 $\pm$ 0,27 & 5,76 $\pm$ 0,24 & +2,36$^{*}$ & +0,41 \\
 E02 & Sesgo & [64] & - & 1.857 & 4,20 $\pm$ 0,12 & 4,93 $\pm$ 0,32 & +1,20$^{*}$ & +0,73 \\
@@ -15,7 +15,7 @@ E05 & Varianza & [64,64] & L2=1e-4 & 6.017 & 3,50 $\pm$ 0,11 & 4,47 $\pm$ 0,19 &
 E06 & Varianza & [64,64] & DO=0.2 & 6.017 & 3,44 $\pm$ 0,10 & 4,40 $\pm$ 0,20 & +0,44$^{*}$ & +0,96$^{*}$ \\
 E07 & Varianza & [64,64] & DO=0.2, L2=1e-4 & 6.017 & 3,82 $\pm$ 0,05 & 4,35 $\pm$ 0,20 & +0,82$^{*}$ & +0,53 \\
 \bottomrule
-\end{tabular}
-\caption{Experimentos del ciclo 1. Media $\pm$ desviación típica sobre semillas; error Bayes de referencia 3\,\%. $^{*}$: supera dos veces el error estándar de muestreo (significativo).}
+\end{tabularx}
+\caption{Experimentos del ciclo 1. Train y Dev: error en \%. Sesgo: sesgo evitable; Var.: varianza. Media $\pm$ desviación típica sobre semillas; error Bayes de referencia 3\,\%. $^{*}$: supera dos veces el error estándar de muestreo (significativo).}
 \label{tab:cycle1}
 \end{table}
