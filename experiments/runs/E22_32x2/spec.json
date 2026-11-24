@@ -6,7 +6,7 @@
     "phase": "bias",
     "parent": "E06",
     "diagnosis": "E06: sesgo evitable +1,0 pp (significativo), varianza +0,8 pp (no significativa).",
-    "hypothesis": "La profundidad fue la herramienta más eficiente; duplicando la anchura de las dos capas debería reducirse el sesgo manteniendo pocos parámetros.",
+    "hypothesis": "La profundidad fue la técnica más eficiente; duplicando la anchura de las dos capas debería reducirse el sesgo manteniendo pocos parámetros.",
     "change": "Anchura de las dos capas 16 → 32.",
     "model": {
       "hidden_units": [

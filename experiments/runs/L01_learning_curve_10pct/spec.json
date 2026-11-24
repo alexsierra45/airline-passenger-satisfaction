@@ -5,7 +5,7 @@
     "cycle": 6,
     "phase": "diagnostic",
     "parent": "E44",
-    "diagnosis": "E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.",
+    "diagnosis": "E44: ni sesgo ni varianza significativos; las técnicas de los ciclos 3-6 ya no mejoran el dev.",
     "hypothesis": "Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.",
     "change": "Misma configuración que E44 entrenada con el 10% del conjunto de entrenamiento.",
     "model": {

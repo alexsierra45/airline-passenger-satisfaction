@@ -52,23 +52,23 @@ Sin regularización, el error de train baja de forma monótona con el número de
 
 Partiendo de [64,64] (6.072 parámetros, varianza +5,1 pp), la L2 fuerte, AdamW y la reducción de complejidad llegan todas al mismo nivel de error de dev (4,6-4,8 %). El dropout 0,2-0,3 llega al 4,05 %, una mejora significativa de ~0,7 pp. Penalizar el tamaño de los pesos o quitar neuronas limita la capacidad de forma global. El dropout la mantiene en promedio, pero obliga a que cada neurona sea útil por sí sola (sin co-adaptación), lo que equivale a promediar muchas subredes. En este problema, una red con capacidad sobrante y dropout generaliza mejor que una red pequeña sin regularizar.
 
-### N09 · Propiedad del problema — Con regularización, la anchura importa; la profundidad y la forma no
+### N09 · Propiedad del problema — Con regularización, la anchura importa; la profundidad y la forma no (revisión 2)
 
-*2026-11-24T03:38:03+01:00*
+*2026-11-24T04:00:47+01:00*
 
-Con dropout 0,3 y early stopping, duplicar la anchura de [64,64] a [128,128] es la única forma de añadir capacidad que reduce el sesgo de manera significativa. Una tercera capa (E39) no aporta nada, y una forma piramidal con los mismos parámetros (E40) da el mismo resultado que la forma constante. Sin regularización, la profundidad era la herramienta más eficiente (N06). Con dropout, cada capa pierde capacidad efectiva y lo que se necesita son más neuronas por capa.
+Con dropout 0,3 y early stopping, duplicar la anchura de [64,64] a [128,128] es la única forma de añadir capacidad que reduce el sesgo de manera significativa. Una tercera capa (E39) no aporta nada, y una forma piramidal con los mismos parámetros (E40) da el mismo resultado que la forma constante. Sin regularización, la profundidad era la técnica más eficiente (N06). Con dropout, cada capa pierde capacidad efectiva y lo que se necesita son más neuronas por capa.
 
-### N10 · Propiedad del problema — Convergencia del proceso en torno al 3,6-3,8 % de error de dev
+### N10 · Propiedad del problema — Convergencia del proceso en torno al 3,6-3,8 % de error de dev (revisión 2)
 
-*2026-11-24T03:38:03+01:00*
+*2026-11-24T04:00:47+01:00*
 
-Desde el ciclo 4, todas las configuraciones con capacidad suficiente y regularización (dropout 0,2-0,5, con o sin L2, early stopping, [64,64] o [128,128]) dan un error de dev entre 3,58 % y 3,83 %. Entre las 7 mejores no hay diferencias significativas con 5 semillas. Las herramientas de ambas cajas ya solo trasladan error entre sesgo y varianza. E44 y E43 cumplen el criterio de parada: ni sesgo ni varianza significativos.
+Desde el ciclo 4, todas las configuraciones con capacidad suficiente y regularización (dropout 0,2-0,5, con o sin L2, early stopping, [64,64] o [128,128]) dan un error de dev entre 3,58 % y 3,83 %. Entre las 7 mejores no hay diferencias significativas con 5 semillas. Las técnicas de reducción de sesgo y de varianza ya solo trasladan error entre sesgo y varianza. E44 y E43 cumplen el criterio de parada: ni sesgo ni varianza significativos.
 
-### N11 · Propiedad del problema — El error restante se reduciría con más datos
+### N11 · Propiedad del problema — El error restante se reduciría con más datos (revisión 2)
 
-*2026-11-24T03:38:03+01:00*
+*2026-11-24T04:00:47+01:00*
 
-Con la mejor configuración (E44), la brecha entre train y dev pasa de +5,7 pp con el 10 % de los datos a +0,65 pp con el 100 %, y el error de dev sigue bajando sin aplanarse. La herramienta de varianza que falta es «más datos», que el enunciado no permite: el conjunto de datos está fijado. Ampliarlo, por ejemplo con el fichero de entrenamiento completo de Kaggle (~104.000 pasajeros), sería la vía más directa de mejora.
+Con la mejor configuración (E44), la brecha entre train y dev pasa de +5,7 pp con el 10 % de los datos a +0,65 pp con el 100 %, y el error de dev sigue bajando sin aplanarse. La técnica de varianza que falta es «más datos», que el enunciado no permite: el conjunto de datos está fijado. Ampliarlo, por ejemplo con el fichero de entrenamiento completo de Kaggle (~104.000 pasajeros), sería la vía más directa de mejora.
 
 ### N12 · Propiedad del problema — Sesgo de selección al elegir el mejor de muchos candidatos
 
@@ -157,7 +157,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 
 **Conclusión.** Estandarizar las entradas con los estadísticos de entrenamiento baja el error de train de forma significativa (5,36 % → 4,77 %; sesgo evitable de +2,4 a +1,8 pp). El de dev mejora de 5,76 % a 5,49 %, aunque esa diferencia queda dentro del ruido. Se cumple la regla de adopción en un problema de sesgo: mejora significativa en train sin empeorar dev. Además, tiene una justificación teórica: con entradas centradas el descenso por gradiente está mejor condicionado. Se adopta para todos los experimentos siguientes.
 
-**Siguiente paso.** E03 sigue con sesgo alto (+1,8 pp) y varianza no significativa. Ciclo 1: probar en paralelo toda la caja de herramientas de sesgo partiendo de E03.
+**Siguiente paso.** E03 sigue con sesgo alto (+1,8 pp) y varianza no significativa. Ciclo 1: probar en paralelo todas las técnicas de reducción de sesgo partiendo de E03.
 
 ### E04 · width_64
 
@@ -178,7 +178,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - Varianza: +1.63 pp (umbral de ruido ±0.88 pp) → **significativa**
 - Problema dominante: **varianza** (reducir la brecha train-dev).
 
-**Conclusión.** Ensanchar a 64 neuronas es la herramienta que más reduce el sesgo sin pasarse: el error de train baja de 4,77 % a 3,27 % (sesgo evitable +0,3 pp, todavía significativo) y el de dev mejora de forma significativa (5,49 % → 4,90 %). La varianza sube a +1,6 pp.
+**Conclusión.** Ensanchar a 64 neuronas es la técnica que más reduce el sesgo sin pasarse: el error de train baja de 4,77 % a 3,27 % (sesgo evitable +0,3 pp, todavía significativo) y el de dev mejora de forma significativa (5,49 % → 4,90 %). La varianza sube a +1,6 pp.
 
 **Siguiente paso.** Se adopta E04 como base del ciclo 2.
 
@@ -204,7 +204,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 
 **Conclusión.** Con 256 neuronas el error de train cae al 1,52 %, por debajo del error Bayes: la red memoriza ruido de las etiquetas. La varianza se dispara a +4,2 pp y el error de dev (5,72 %) no mejora. Es el «paso de más» que muestra el lado derecho de la curva error-complejidad. Reducir el error de train por debajo del Bayes no es reducir sesgo, así que no se adopta.
 
-**Siguiente paso.** Queda como referencia del exceso de capacidad. Si más adelante domina la varianza, la caja de varianza (menos complejidad, regularización) partirá de redes de este tamaño.
+**Siguiente paso.** Queda como referencia del exceso de capacidad. Si más adelante domina la varianza, las técnicas de reducción de varianza (menos complejidad, regularización) partirá de redes de este tamaño.
 
 ### E06 · depth_2x16
 
@@ -589,7 +589,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 
 **Diagnóstico previo.** E06: sesgo evitable +1,0 pp (significativo), varianza +0,8 pp (no significativa).
 
-**Hipótesis.** La profundidad fue la herramienta más eficiente; duplicando la anchura de las dos capas debería reducirse el sesgo manteniendo pocos parámetros.
+**Hipótesis.** La profundidad fue la técnica más eficiente; duplicando la anchura de las dos capas debería reducirse el sesgo manteniendo pocos parámetros.
 
 **Cambio.** Anchura de las dos capas 16 → 32.
 
@@ -599,6 +599,8 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - Varianza: +2.40 pp (umbral de ruido ±0.89 pp) → **significativa**
 - El error de entrenamiento está por debajo del error Bayesiano: la red está ajustando ruido de las etiquetas (memorización), lo que es en sí un síntoma de sobreajuste.
 - Problema dominante: **varianza** (reducir la brecha train-dev).
+
+*Narrativa revisada el 2026-11-24T04:00:37+01:00; versión anterior:* {'diagnosis': 'E06: sesgo evitable +1,0 pp (significativo), varianza +0,8 pp (no significativa).', 'hypothesis': 'La profundidad fue la herramienta más eficiente; duplicando la anchura de las dos capas debería reducirse el sesgo manteniendo pocos parámetros.', 'change': 'Anchura de las dos capas 16 → 32.'}
 
 **Conclusión.** Ensanchar la red de dos capas a [32,32] elimina el sesgo (train 2,61 %), pero el dev empeora ligeramente (+0,25 pp, en el límite) y la varianza sube a +2,4 pp.
 
@@ -744,7 +746,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 
 **Conclusión.** Dropout 0,3: dev 4,06 ± 0,17 %, igual que con 0,2 (diferencia no significativa). Es la variante más equilibrada: sesgo no significativo (+0,2 pp) y la menor varianza de las dos (+0,85 pp, en el límite). Con 0,4 (E29) empieza a volver el sesgo.
 
-**Siguiente paso.** Se adopta E28 como base del ciclo 4: combinar el dropout con las demás herramientas de varianza.
+**Siguiente paso.** Se adopta E28 como base del ciclo 4: combinar el dropout con las demás técnicas de varianza.
 
 ### E29 · dropout_0.4
 
@@ -1148,7 +1150,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - **Campos cambiados respecto al padre:** `train.train_fraction`: 1.0 → 0.1
 - **Ejecutado:** 2026-11-24T03:04:22+01:00 · commit `1146b92`
 
-**Diagnóstico previo.** E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.
+**Diagnóstico previo.** E44: ni sesgo ni varianza significativos; las técnicas de los ciclos 3-6 ya no mejoran el dev.
 
 **Hipótesis.** Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.
 
@@ -1161,6 +1163,8 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - El error de entrenamiento está por debajo del error Bayesiano: la red está ajustando ruido de las etiquetas (memorización), lo que es en sí un síntoma de sobreajuste.
 - Problema dominante: **varianza** (reducir la brecha train-dev).
 
+*Narrativa revisada el 2026-11-24T04:00:43+01:00; versión anterior:* {'diagnosis': 'E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.', 'hypothesis': 'Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.', 'change': 'Misma configuración que E44 entrenada con el 10% del conjunto de entrenamiento.'}
+
 ### L02 · learning_curve_25pct
 
 - **Ciclo / fase:** 6 / Diagnóstico · **padre:** E44
@@ -1168,7 +1172,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - **Campos cambiados respecto al padre:** `train.train_fraction`: 1.0 → 0.25
 - **Ejecutado:** 2026-11-24T03:05:15+01:00 · commit `1146b92`
 
-**Diagnóstico previo.** E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.
+**Diagnóstico previo.** E44: ni sesgo ni varianza significativos; las técnicas de los ciclos 3-6 ya no mejoran el dev.
 
 **Hipótesis.** Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.
 
@@ -1181,6 +1185,8 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - El error de entrenamiento está por debajo del error Bayesiano: la red está ajustando ruido de las etiquetas (memorización), lo que es en sí un síntoma de sobreajuste.
 - Problema dominante: **varianza** (reducir la brecha train-dev).
 
+*Narrativa revisada el 2026-11-24T04:00:43+01:00; versión anterior:* {'diagnosis': 'E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.', 'hypothesis': 'Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.', 'change': 'Misma configuración que E44 entrenada con el 25% del conjunto de entrenamiento.'}
+
 ### L03 · learning_curve_50pct
 
 - **Ciclo / fase:** 6 / Diagnóstico · **padre:** E44
@@ -1188,7 +1194,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - **Campos cambiados respecto al padre:** `train.train_fraction`: 1.0 → 0.5
 - **Ejecutado:** 2026-11-24T03:06:26+01:00 · commit `1146b92`
 
-**Diagnóstico previo.** E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.
+**Diagnóstico previo.** E44: ni sesgo ni varianza significativos; las técnicas de los ciclos 3-6 ya no mejoran el dev.
 
 **Hipótesis.** Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.
 
@@ -1201,6 +1207,8 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - El error de entrenamiento está por debajo del error Bayesiano: la red está ajustando ruido de las etiquetas (memorización), lo que es en sí un síntoma de sobreajuste.
 - Problema dominante: **varianza** (reducir la brecha train-dev).
 
+*Narrativa revisada el 2026-11-24T04:00:44+01:00; versión anterior:* {'diagnosis': 'E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.', 'hypothesis': 'Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.', 'change': 'Misma configuración que E44 entrenada con el 50% del conjunto de entrenamiento.'}
+
 ### L04 · learning_curve_75pct
 
 - **Ciclo / fase:** 6 / Diagnóstico · **padre:** E44
@@ -1208,7 +1216,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - **Campos cambiados respecto al padre:** `train.train_fraction`: 1.0 → 0.75
 - **Ejecutado:** 2026-11-24T03:08:01+01:00 · commit `1146b92`
 
-**Diagnóstico previo.** E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.
+**Diagnóstico previo.** E44: ni sesgo ni varianza significativos; las técnicas de los ciclos 3-6 ya no mejoran el dev.
 
 **Hipótesis.** Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.
 
@@ -1220,6 +1228,8 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - Varianza: +1.28 pp (umbral de ruido ±0.81 pp) → **significativa**
 - El error de entrenamiento está por debajo del error Bayesiano: la red está ajustando ruido de las etiquetas (memorización), lo que es en sí un síntoma de sobreajuste.
 - Problema dominante: **varianza** (reducir la brecha train-dev).
+
+*Narrativa revisada el 2026-11-24T04:00:44+01:00; versión anterior:* {'diagnosis': 'E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.', 'hypothesis': 'Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.', 'change': 'Misma configuración que E44 entrenada con el 75% del conjunto de entrenamiento.'}
 
 **Conclusión.** El error de dev baja de forma sostenida al aumentar el tamaño del entrenamiento (7,72 % con 2.071 ejemplos → 5,48 % → 4,56 % → 3,95 % → 3,58 % con 20.714) y no se ha aplanado. El error de train se mantiene entre el 1,5 % y el 2,9 %, y la brecha con dev se cierra a medida que crecen los datos.
 
