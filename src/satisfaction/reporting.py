@@ -22,12 +22,28 @@ from .tracking import NOTE_KIND_LABELS, Registry, default_registry, iter_runs
 
 PHASE_LABELS = {
     "baseline": "Línea base",
+    "preprocessing": "Preprocesado",
     "bias": "Sesgo",
     "variance": "Varianza",
-    "optimization": "Optimización",
     "diagnostic": "Diagnóstico",
-    "finetune": "Ajuste fino",
+    "selection": "Selección",
 }
+
+CYCLE_PURPOSE = {
+    "baseline": "líneas base y preprocesado",
+    "preprocessing": "líneas base y preprocesado",
+    "bias": "reducción de sesgo",
+    "variance": "reducción de varianza",
+    "diagnostic": "diagnóstico",
+    "selection": "selección del modelo final",
+}
+
+
+def cycle_title(cycle: int, runs: list[dict]) -> str:
+    """'Ciclo 2 — reducción de sesgo' from the phases of the cycle's runs."""
+    phases = [r["phase"] for r in runs]
+    main = max(set(phases), key=phases.count)
+    return f"Ciclo {cycle} --- {CYCLE_PURPOSE[main]}"
 
 _LATEX_ESCAPES = {
     "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
@@ -144,7 +160,7 @@ def export_experiment_tables(registry: Registry | None = None) -> list[str]:
     for run in design:
         by_cycle[run["cycle"]].append(run)
     for cycle, cruns in sorted(by_cycle.items()):
-        title = "Experimentos previos al primer ciclo." if cycle == 0 else f"Experimentos del ciclo {cycle}."
+        title = f"{cycle_title(cycle, cruns)}."
         path = config.REPORT_TABLES_DIR / f"cycle_{cycle}.tex"
         path.write_text(_summary_table(cruns, title, f"tab:cycle{cycle}"), encoding="utf-8")
         written.append(path.name)
@@ -181,11 +197,11 @@ def export_experiment_tables(registry: Registry | None = None) -> list[str]:
 
 PHASE_TREE_STYLE = {
     "baseline": "fill=black!8",
+    "preprocessing": "fill=green!18",
     "bias": "fill=blue!15",
     "variance": "fill=orange!25",
-    "optimization": "fill=green!18",
     "diagnostic": "fill=white, dashed",
-    "finetune": "fill=violet!15",
+    "selection": "fill=violet!15",
 }
 
 
@@ -281,7 +297,7 @@ def export_figures(registry: Registry | None = None) -> list[str]:
             by_cycle[run["cycle"]].append(run)
     for cycle, cruns in sorted(by_cycle.items()):
         rows = [(_chart_label(r), r["summary"]) for r in cruns]
-        fig = plot_bias_variance(rows, title=f"Ciclo {cycle}: error de entrenamiento y de validación")
+        fig = plot_bias_variance(rows, title=cycle_title(cycle, cruns).replace("---", "·").capitalize())
         written.append(save_figure(fig, f"bias_variance_cycle_{cycle}").name)
         plt.close(fig)
     if runs:

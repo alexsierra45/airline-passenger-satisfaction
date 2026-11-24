@@ -278,3 +278,36 @@ def plot_feature_profile(profile: pd.DataFrame, title: str) -> plt.Figure:
     ax.grid(axis="y", visible=False)
     fig.tight_layout()
     return fig
+
+
+def plot_complexity_curve(
+    rows: Sequence[tuple[str, dict]],
+    title: str = "Error frente a complejidad del modelo",
+    bayes_error: float = config.BAYES_ERROR,
+) -> plt.Figure:
+    """Train/dev error vs number of parameters (lecture 2.1: bias-variance vs complexity).
+
+    ``rows``: (label, run summary) for unregularized architectures. Points are
+    sorted by parameter count; error bars are +-1 std over seeds.
+    """
+    rows = sorted(rows, key=lambda r: r[1]["n_params"])
+    n = np.array([s["n_params"] for _, s in rows])
+    fig, ax = plt.subplots(figsize=(8, 4.4))
+    for key, color, label in (("train", TRAIN_COLOR, "Entrenamiento"), ("dev", DEV_COLOR, "Validación (dev)")):
+        mean = np.array([s[f"{key}_error_mean"] for _, s in rows]) * 100
+        std = np.array([s[f"{key}_error_std"] for _, s in rows]) * 100
+        ax.errorbar(n, mean, yerr=std, color=color, marker="o", markersize=6, linewidth=1.8, capsize=0,
+                    markeredgecolor="white", markeredgewidth=1.2, label=label)
+    dev = np.array([s["dev_error_mean"] for _, s in rows]) * 100
+    for (lbl, _), x, y in zip(rows, n, dev):
+        ax.annotate(lbl, (x, y), xytext=(0, 8), textcoords="offset points", ha="center",
+                    fontsize=7, color=TEXT_SECONDARY)
+    ax.axhline(100 * bayes_error, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2,
+               label=f"Error Bayes ({100 * bayes_error:.0f} %)")
+    ax.set_xscale("log")
+    ax.set_xlabel("Número de parámetros (escala logarítmica)")
+    ax.set_ylabel("Error (%)")
+    ax.set_title(title)
+    ax.legend()
+    fig.tight_layout()
+    return fig

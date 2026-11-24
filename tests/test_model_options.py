@@ -15,7 +15,8 @@ def test_config_hashes_of_registered_runs_are_stable():
     """Adding config fields must not change the hash of earlier experiments."""
     data = load_dev_splits()
     stored = sorted(config.RUNS_DIR.glob("*/spec.json"))
-    assert stored, "no registered runs to check"
+    if not stored:
+        pytest.skip("no registered runs yet")
     for path in stored:
         saved = json.loads(path.read_text())
         spec = load_spec(saved["spec"]["exp_id"])
@@ -57,3 +58,17 @@ def test_standardization_uses_train_statistics_only():
                       input_dim=3, adapt_data=train)
     norm = model.get_layer("standardize")
     np.testing.assert_allclose(np.ravel(norm.mean), train.mean(axis=0), rtol=1e-4)
+
+
+def test_complexity_curve_plots_sorted_by_params():
+    import matplotlib
+    matplotlib.use("Agg")
+    from satisfaction.plotting import plot_complexity_curve
+
+    def summ(p, tr, dv):
+        return {"n_params": p, "train_error_mean": tr, "train_error_std": 0.001,
+                "dev_error_mean": dv, "dev_error_std": 0.002}
+
+    fig = plot_complexity_curve([("[64]", summ(1857, 0.04, 0.05)), ("[16]", summ(465, 0.05, 0.055))])
+    xs = fig.axes[0].lines[0].get_xdata()
+    assert list(xs) == sorted(xs)

@@ -14,8 +14,10 @@ import json
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any, Literal
 
-Phase = Literal["baseline", "bias", "variance", "optimization", "diagnostic", "finetune"]
-PHASES: tuple[str, ...] = ("baseline", "bias", "variance", "optimization", "diagnostic", "finetune")
+# The phase states WHICH PROBLEM an experiment attacks (lecture 2.1 flowchart), not which
+# technique it uses: optimizers, normalization, architecture... are tools inside it.
+Phase = Literal["baseline", "preprocessing", "bias", "variance", "diagnostic", "selection"]
+PHASES: tuple[str, ...] = ("baseline", "preprocessing", "bias", "variance", "diagnostic", "selection")
 
 
 def _sci(value: float) -> str:
