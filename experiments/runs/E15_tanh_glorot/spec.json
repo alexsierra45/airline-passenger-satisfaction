@@ -6,8 +6,8 @@
     "phase": "bias",
     "parent": "E03",
     "diagnosis": "E03: sesgo evitable +1,8 pp (significativo), varianza +0,7 pp (no significativa).",
-    "hypothesis": "tanh es simétrica y acotada. Su inicialización adecuada es Glorot (clase 2.4); se comprueba si ajusta mejor que ReLU.",
-    "change": "Activación ReLU → tanh con inicialización Glorot (la pareja recomendada; un único cambio conceptual).",
+    "hypothesis": "tanh es simétrica y acotada. Su inicialización adecuada es Glorot (Glorot y Bengio, 2010); se comprueba si ajusta mejor que ReLU.",
+    "change": "Activación ReLU → tanh con inicialización Glorot (la pareja habitual para tanh; un único cambio conceptual).",
     "model": {
       "hidden_units": [
         16

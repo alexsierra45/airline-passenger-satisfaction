@@ -57,6 +57,8 @@ def test_narrative_revision_is_kept(tiny_data, spec, tmp_path):
     _run(dataclasses.replace(spec, hypothesis="nueva hipótesis"), tiny_data, tmp_path, registry)
     revisions = registry.events("spec_revision")
     assert len(revisions) == 1 and revisions[0]["previous"]["hypothesis"] == "-"
+    from satisfaction.tracking import iter_runs
+    assert [r["hypothesis"] for r in iter_runs(registry)] == ["nueva hipótesis"]
 
 
 def test_child_records_changed_fields(tiny_data, spec, tmp_path):

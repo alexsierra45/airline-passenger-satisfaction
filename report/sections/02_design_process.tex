@@ -25,7 +25,7 @@
   \item \textbf{Selección final} por error de validación, con 10 semillas nuevas para los finalistas.
 \end{enumerate}
 
-\paragraph{Caja de herramientas.} Desde el primer ciclo están disponibles todas las técnicas de la asignatura~\cite{molina2026}, agrupadas según el problema que atacan (tabla~\ref{tab:toolbox}). En cada ciclo se diagnostica el modelo actual y se prueban como hermanos todas las herramientas de la caja correspondiente que tengan sentido. El conjunto de decisiones forma un árbol de búsqueda de modelos provisionales (figura~\ref{fig:tree}).
+\paragraph{Caja de herramientas.} Desde el primer ciclo están disponibles todas las técnicas habituales de mejora de redes neuronales, agrupadas según el problema que atacan (tabla~\ref{tab:toolbox}). En cada ciclo se diagnostica el modelo actual y se prueban como hermanos todas las herramientas de la caja correspondiente que tengan sentido. El conjunto de decisiones forma un árbol de búsqueda de modelos provisionales (figura~\ref{fig:tree}).
 
 \begin{table}[htbp]
 \centering
@@ -34,15 +34,15 @@
 \toprule
 Diagnóstico & Herramientas \\
 \midrule
-Sesgo alto & más complejidad: anchura, profundidad y forma (2.1) $\cdot$ más iteraciones (2.1) $\cdot$ algoritmo de optimización: Adam~\cite{kingma2015adam}, SGD con momentum~\cite{polyak1964}, RMSprop~\cite{hinton2012rmsprop} (2.2) $\cdot$ tasa de aprendizaje y decaimiento (2.2) $\cdot$ tamaño de \emph{mini-batch} (2.2) $\cdot$ normalización de entradas (2.4) $\cdot$ \emph{batch normalization}~\cite{ioffe2015batchnorm} (2.4) $\cdot$ activación e inicialización: ReLU/ELU con He~\cite{he2015delving}, tanh con Glorot~\cite{glorot2010} (2.4) \\
-Varianza alta & \textbf{menos complejidad} (2.1) $\cdot$ L2 (2.3) $\cdot$ \emph{dropout}~\cite{srivastava2014dropout} (2.3) $\cdot$ \emph{weight decay} desacoplado, AdamW~\cite{loshchilov2019adamw} (2.3) $\cdot$ \emph{early stopping} $\cdot$ más datos: no disponibles, se diagnostica con la curva de aprendizaje (2.1) \\
+Sesgo alto & más complejidad: anchura, profundidad y forma $\cdot$ más iteraciones $\cdot$ algoritmo de optimización: Adam~\cite{kingma2015adam}, SGD con momentum~\cite{polyak1964}, RMSprop~\cite{hinton2012rmsprop} $\cdot$ tasa de aprendizaje y decaimiento $\cdot$ tamaño de \emph{mini-batch} $\cdot$ normalización de entradas $\cdot$ \emph{batch normalization}~\cite{ioffe2015batchnorm} $\cdot$ activación e inicialización: ReLU/ELU con He~\cite{he2015delving}, tanh con Glorot~\cite{glorot2010} \\
+Varianza alta & \textbf{menos complejidad} $\cdot$ L2 $\cdot$ \emph{dropout}~\cite{srivastava2014dropout} $\cdot$ \emph{weight decay} desacoplado, AdamW~\cite{loshchilov2019adamw} $\cdot$ \emph{early stopping} $\cdot$ más datos: no disponibles, se diagnostica con la curva de aprendizaje \\
 \bottomrule
 \end{tabularx}
-\caption{Caja de herramientas de diseño. Entre paréntesis, la clase de la asignatura en que se presenta.}
+\caption{Caja de herramientas de diseño, agrupada por el problema que ataca cada técnica.}
 \label{tab:toolbox}
 \end{table}
 
-\paragraph{Configuración común y medida.} Salvo que se indique otra cosa, las redes son perceptrones multicapa con activación ReLU e inicialización He en las capas ocultas y una neurona sigmoide de salida, entrenados con Adam (lr $10^{-3}$), \emph{batch} de 64 y 100 épocas con Keras~\cite{chollet2015keras} 3.15 / TensorFlow 2.21. Los errores de entrenamiento y de validación se miden al final, en modo inferencia. Con \emph{dropout}, la pérdida que se registra durante el entrenamiento corresponde a una red con neuronas desactivadas y no es comparable con la de validación~\cite{molina2026}; por eso se vuelve a medir con la red completa.
+\paragraph{Configuración común y medida.} Salvo que se indique otra cosa, las redes son perceptrones multicapa con activación ReLU e inicialización He en las capas ocultas y una neurona sigmoide de salida, entrenados con Adam (lr $10^{-3}$), \emph{batch} de 64 y 100 épocas con Keras~\cite{chollet2015keras} 3.15 / TensorFlow 2.21. Los errores de entrenamiento y de validación se miden al final, en modo inferencia. Con \emph{dropout}, la pérdida que se registra durante el entrenamiento corresponde a una red con neuronas desactivadas y no es comparable con la de validación; por eso se vuelve a medir con la red completa.
 
 \paragraph{Uso de los conjuntos y trazabilidad.} El conjunto de entrenamiento ajusta los pesos. El de validación diagnostica, compara modelos y decide la parada temprana, lo que también es selección de modelo. El de test se usa una única vez al final (sección~\ref{sec:final}). Cada experimento queda en un registro de solo adición con su padre, su diagnóstico, su hipótesis, el cambio, la configuración, el \emph{commit} del código y los resultados por semilla; las conclusiones y las propiedades descubiertas también se registran (apéndice~\ref{app:log}). Las tablas y figuras de esta sección se generan a partir de ese registro.
 
@@ -52,7 +52,7 @@ Varianza alta & \textbf{menos complejidad} (2.1) $\cdot$ L2 (2.3) $\cdot$ \emph{
 \begin{itemize}
   \item \textbf{E01, regresión logística} (red sin capas ocultas): 12,57\,\% de error en entrenamiento y 13,57\,\% en validación, frente al 43,9\,\% del clasificador trivial. Gran parte del problema es lineal, pero el sesgo evitable es de +9,6\,pp.
   \item \textbf{E02, una capa oculta de 16 neuronas}: 5,36\,\% en entrenamiento y 5,76\,\% en validación. Más de la mitad del error lineal se debía a interacciones entre atributos.
-  \item \textbf{E03, estandarización de entradas} con media y desviación de entrenamiento (clase 2.4). Las entradas en $[0,1]$ no están centradas, y con entradas siempre positivas los gradientes de los pesos de una misma neurona comparten signo y el descenso avanza en zigzag~\cite{lecun1998efficient}. Estandarizar baja el error de entrenamiento de forma significativa (5,36 $\rightarrow$ 4,77\,\%) y el de validación a 5,49\,\%, una diferencia que no es significativa. Cumple la regla de adopción para sesgo y se usa en todo lo que sigue.
+  \item \textbf{E03, estandarización de entradas} con media y desviación de entrenamiento. Las entradas en $[0,1]$ no están centradas, y con entradas siempre positivas los gradientes de los pesos de una misma neurona comparten signo y el descenso avanza en zigzag~\cite{lecun1998efficient}. Estandarizar baja el error de entrenamiento de forma significativa (5,36 $\rightarrow$ 4,77\,\%) y el de validación a 5,49\,\%, una diferencia que no es significativa. Cumple la regla de adopción para sesgo y se usa en todo lo que sigue.
 \end{itemize}
 
 \input{tables/cycle_0}
@@ -77,7 +77,7 @@ Conclusión (nota N06): el sesgo de la red pequeña está limitado por la capaci
 
 \subsection{Ciclo 2: capacidad combinada y curva error--complejidad}
 
-Sobre E04 (sesgo +0,3\,pp) se combinan la capacidad y las herramientas de optimización que funcionaron: \code{[64,64]} (E17), \code{[128]} (E18), 200 épocas (E19), tanh con Glorot (E20) y lr $3\cdot10^{-3}$ (E21); en la rama de la profundidad, \code{[32,32]} (E22). Todas eliminan el sesgo, pero ninguna mejora el error de validación: a partir de unos 2.000 parámetros, la capacidad extra se dedica a memorizar. La figura~\ref{fig:complexity} ordena todas las redes sin regularizar por número de parámetros. El error de entrenamiento baja de forma monótona, mientras que el de validación tiene su mínimo entre 800 y 2.000 parámetros y después crece (nota N07). Es la curva de la clase 2.1, y muestra que reducir la complejidad es en sí una forma de regularización.
+Sobre E04 (sesgo +0,3\,pp) se combinan la capacidad y las herramientas de optimización que funcionaron: \code{[64,64]} (E17), \code{[128]} (E18), 200 épocas (E19), tanh con Glorot (E20) y lr $3\cdot10^{-3}$ (E21); en la rama de la profundidad, \code{[32,32]} (E22). Todas eliminan el sesgo, pero ninguna mejora el error de validación: a partir de unos 2.000 parámetros, la capacidad extra se dedica a memorizar. La figura~\ref{fig:complexity} ordena todas las redes sin regularizar por número de parámetros. El error de entrenamiento baja de forma monótona, mientras que el de validación tiene su mínimo entre 800 y 2.000 parámetros y después crece (nota N07). Es la curva clásica del compromiso sesgo--varianza, y muestra que reducir la complejidad es en sí una forma de regularización.
 
 \begin{figure}[htbp]
   \centering
@@ -120,7 +120,7 @@ Las dos mejoras juntas (E37: 3,73\,\%) no mejoran significativamente a E36, así
 
 \subsection{Ciclo 5: sesgo con la regularización puesta}
 
-Siguiendo el diagrama de estrategias, se reabre la caja de sesgo manteniendo la regularización:
+Como el problema dominante vuelve a ser el sesgo, se reabre la caja de sesgo manteniendo la regularización:
 \begin{itemize}
   \item Duplicar la anchura (E38, \code{[128,128]}) y bajar el \emph{dropout} a 0,2 (E41) reducen el sesgo de forma significativa.
   \item Una tercera capa (E39) y una forma piramidal con los mismos parámetros (E40, \code{[96,32]}) no cambian nada.
@@ -131,7 +131,7 @@ Con regularización, lo que aporta capacidad útil es la anchura, no la profundi
 
 \subsection{Ciclo 6: varianza sobre la red más ancha y criterio de parada}
 
-Sobre E38 (varianza +0,96\,pp) se prueban \emph{dropout} 0,4 y 0,5 (E42, E43), L2 $10^{-4}$ (E44) y AdamW (E45). Ninguno mejora el error de validación de forma significativa. Pero \textbf{E44} (\code{[128,128]}, \emph{dropout} 0,3, L2 $10^{-4}$, \emph{early stopping}), con el menor error de validación del proceso (3,58 $\pm$ 0,22\,\%), y E43 dejan \textbf{ni sesgo ni varianza significativos}: se alcanza el criterio de parada del diagrama de estrategias (nota N10). Desde el ciclo 4, todas las configuraciones con capacidad suficiente y regularización quedan entre el 3,58\,\% y el 3,83\,\%.
+Sobre E38 (varianza +0,96\,pp) se prueban \emph{dropout} 0,4 y 0,5 (E42, E43), L2 $10^{-4}$ (E44) y AdamW (E45). Ninguno mejora el error de validación de forma significativa. Pero \textbf{E44} (\code{[128,128]}, \emph{dropout} 0,3, L2 $10^{-4}$, \emph{early stopping}), con el menor error de validación del proceso (3,58 $\pm$ 0,22\,\%), y E43 dejan \textbf{ni sesgo ni varianza significativos}: se alcanza el criterio de parada (nota N10). Desde el ciclo 4, todas las configuraciones con capacidad suficiente y regularización quedan entre el 3,58\,\% y el 3,83\,\%.
 
 \input{tables/cycle_6}
 

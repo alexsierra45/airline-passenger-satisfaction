@@ -12,7 +12,7 @@ def make_optimizer(train_cfg: TrainConfig, steps_per_epoch: int = 1) -> keras.op
     """Optimizer with optional exponential learning-rate decay.
 
     The decay is applied once per epoch (``staircase``):
-    ``lr_k = lr_0 * rate ** floor(k / steps_per_epoch)`` (clase 2.2).
+    ``lr_k = lr_0 * rate ** floor(k / steps_per_epoch)``.
     """
     name = train_cfg.optimizer.lower()
     lr = train_cfg.learning_rate

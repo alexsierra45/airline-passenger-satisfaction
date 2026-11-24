@@ -209,7 +209,7 @@ def export_experiment_tree(registry: Registry | None = None, highlight: str | No
     """Search tree of the design process (parent -> child) as a ``forest`` diagram.
 
     Mirrors the 'search tree with tentative decisions and temporary models'
-    of the course (2.1): each node is an experiment with its dev error.
+    of the bias/variance design process: each node is an experiment with its dev error.
     """
     registry = registry or default_registry()
     runs = {r["exp_id"]: r for r in iter_runs(registry)}

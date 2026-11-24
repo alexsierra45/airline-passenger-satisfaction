@@ -22,17 +22,17 @@ Con 2.589 ejemplos de validación, el error estándar de una tasa de error del 5
 
 Predecir siempre «no satisfecho», la clase mayoritaria, da un error del 43,89 % en entrenamiento y del 43,88 % en validación. Las clases están moderadamente desbalanceadas (56/44), así que la accuracy es una métrica adecuada y no hace falta reponderar las clases.
 
-### N04 · Desviación / limitación — El escalado min-max global no introduce fuga de información apreciable
+### N04 · Desviación / limitación — El escalado min-max global no introduce fuga de información apreciable (revisión 2)
 
-*2026-11-24T03:38:03+01:00*
+*2026-11-24T03:55:32+01:00*
 
-El notebook del profesor escala con min-max sobre todo el conjunto antes de particionar, de modo que en teoría el entrenamiento «ve» los extremos de validación y test. Se comprueba que el mínimo y el máximo de los 27 atributos en la partición de entrenamiento son 0 y 1 (salvo redondeo en coma flotante): el escalado coincide con uno ajustado solo en entrenamiento. Además, los extremos vienen fijados por el dominio (escalas 0-5, variables binarias) o por el recorte de valores atípicos. Se acepta el fichero preparado tal cual. Hay que notar, en cambio, que los atributos quedan en [0,1] pero no centrados: sus medias van de 0,1 a 0,9.
+El notebook de preparación escala con min-max sobre todo el conjunto antes de particionar, de modo que en teoría el entrenamiento «ve» los extremos de validación y test. Se comprueba que el mínimo y el máximo de los 27 atributos en la partición de entrenamiento son 0 y 1 (salvo redondeo en coma flotante): el escalado coincide con uno ajustado solo en entrenamiento. Además, los extremos vienen fijados por el dominio (escalas 0-5, variables binarias) o por el recorte de valores atípicos. Se acepta el fichero preparado tal cual. Hay que notar, en cambio, que los atributos quedan en [0,1] pero no centrados: sus medias van de 0,1 a 0,9.
 
-### N05 · Decisión de diseño — Se mantienen las columnas one-hot redundantes
+### N05 · Decisión de diseño — Se mantienen las columnas one-hot redundantes (revisión 2)
 
-*2026-11-24T03:38:03+01:00*
+*2026-11-24T03:55:32+01:00*
 
-El one-hot sin drop_first deja pares complementarios (Gender_female/Gender_male, Customer Type, Type of Travel). Esa colinealidad perfecta sería un problema en una regresión lineal sin regularizar, pero no en una red entrenada por descenso de gradiente. Se usan los 27 atributos tal como los entrega la preparación del profesor.
+El one-hot sin drop_first deja pares complementarios (Gender_female/Gender_male, Customer Type, Type of Travel). Esa colinealidad perfecta sería un problema en una regresión lineal sin regularizar, pero no en una red entrenada por descenso de gradiente. Se usan los 27 atributos tal como los entrega la preparación de datos.
 
 ### N06 · Propiedad del problema — El sesgo está limitado por la capacidad, no por la optimización
 
@@ -40,11 +40,11 @@ El one-hot sin drop_first deja pares complementarios (Gender_female/Gender_male,
 
 Con la red base [16], cambiar de optimizador (SGD con momentum, RMSprop), de tamaño de mini-batch, de activación o añadir batch normalization mueve el error de entrenamiento menos de 0,5 pp. Ensanchar o profundizar lo mueve entre 0,8 y 3,3 pp. Adam converge bien en este problema; lo que falta es capacidad de representación. Además, la profundidad es más eficiente que la anchura: [16,16] (792 parámetros) consigue mejor error de dev que [64] (1.912).
 
-### N07 · Propiedad del problema — El compromiso sesgo-varianza aparece entre 800 y 2.000 parámetros
+### N07 · Propiedad del problema — El compromiso sesgo-varianza aparece entre 800 y 2.000 parámetros (revisión 2)
 
-*2026-11-24T03:38:03+01:00*
+*2026-11-24T03:55:32+01:00*
 
-Sin regularización, el error de train baja de forma monótona con el número de parámetros: 4,8 % con [16] (520 parámetros), en el nivel Bayes hacia los 2.000 y 1,1 % con [64,64] (6.072). El error de dev tiene su mínimo entre 800 y 2.000 parámetros ([16,16]: 4,75 %; [64]: 4,90 %) y después crece (5,5-6,2 %). Es la curva de la clase 2.1: a la izquierda domina el sesgo y a la derecha la varianza. Por tanto, reducir la complejidad hasta unos 1.000-2.000 parámetros es en sí una forma de regularizar. Falta comprobar si una red grande con regularización explícita mejora ese mínimo.
+Sin regularización, el error de train baja de forma monótona con el número de parámetros: 4,8 % con [16] (520 parámetros), en el nivel Bayes hacia los 2.000 y 1,1 % con [64,64] (6.072). El error de dev tiene su mínimo entre 800 y 2.000 parámetros ([16,16]: 4,75 %; [64]: 4,90 %) y después crece (5,5-6,2 %). Es la curva clásica del compromiso sesgo-varianza: a la izquierda domina el sesgo y a la derecha la varianza. Por tanto, reducir la complejidad hasta unos 1.000-2.000 parámetros es en sí una forma de regularizar. Falta comprobar si una red grande con regularización explícita mejora ese mínimo.
 
 ### N08 · Propiedad del problema — Dropout supera a reducir la complejidad; L2 y AdamW solo la igualan
 
@@ -155,7 +155,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - Varianza: +0.72 pp (umbral de ruido ±0.94 pp) → no significativa
 - Problema dominante: **sesgo** (reducir error de entrenamiento).
 
-**Conclusión.** Estandarizar las entradas con los estadísticos de entrenamiento baja el error de train de forma significativa (5,36 % → 4,77 %; sesgo evitable de +2,4 a +1,8 pp). El de dev mejora de 5,76 % a 5,49 %, aunque esa diferencia queda dentro del ruido. Se cumple la regla de adopción en un problema de sesgo: mejora significativa en train sin empeorar dev. Además coincide con la recomendación de la clase 2.4. Se adopta para todos los experimentos siguientes.
+**Conclusión.** Estandarizar las entradas con los estadísticos de entrenamiento baja el error de train de forma significativa (5,36 % → 4,77 %; sesgo evitable de +2,4 a +1,8 pp). El de dev mejora de 5,76 % a 5,49 %, aunque esa diferencia queda dentro del ruido. Se cumple la regla de adopción en un problema de sesgo: mejora significativa en train sin empeorar dev. Además, tiene una justificación teórica: con entradas centradas el descenso por gradiente está mejor condicionado. Se adopta para todos los experimentos siguientes.
 
 **Siguiente paso.** E03 sigue con sesgo alto (+1,8 pp) y varianza no significativa. Ciclo 1: probar en paralelo toda la caja de herramientas de sesgo partiendo de E03.
 
@@ -422,15 +422,17 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 
 **Diagnóstico previo.** E03: sesgo evitable +1,8 pp (significativo), varianza +0,7 pp (no significativa).
 
-**Hipótesis.** tanh es simétrica y acotada. Su inicialización adecuada es Glorot (clase 2.4); se comprueba si ajusta mejor que ReLU.
+**Hipótesis.** tanh es simétrica y acotada. Su inicialización adecuada es Glorot (Glorot y Bengio, 2010); se comprueba si ajusta mejor que ReLU.
 
-**Cambio.** Activación ReLU → tanh con inicialización Glorot (la pareja recomendada; un único cambio conceptual).
+**Cambio.** Activación ReLU → tanh con inicialización Glorot (la pareja habitual para tanh; un único cambio conceptual).
 
 **Resultado.** 520 parámetros. Error train 4.32 ± 0.16 %, error dev 5.13 ± 0.35 %.
 
 - Sesgo evitable: +1.32 pp (umbral de ruido ±0.28 pp) → **significativo**
 - Varianza: +0.81 pp (umbral de ruido ±0.91 pp) → no significativa
 - Problema dominante: **sesgo** (reducir error de entrenamiento).
+
+*Narrativa revisada el 2026-11-24T03:55:20+01:00; versión anterior:* {'diagnosis': 'E03: sesgo evitable +1,8 pp (significativo), varianza +0,7 pp (no significativa).', 'hypothesis': 'tanh es simétrica y acotada. Su inicialización adecuada es Glorot (clase 2.4); se comprueba si ajusta mejor que ReLU.', 'change': 'Activación ReLU → tanh con inicialización Glorot (la pareja recomendada; un único cambio conceptual).'}
 
 **Conclusión.** tanh con Glorot reduce el error de train 0,45 pp de forma significativa, aunque el de dev no cambia significativamente (−0,36 pp).
 
@@ -1112,7 +1114,7 @@ Promediar las probabilidades de las 10 semillas de la configuración elegida baj
 - Varianza: +0.65 pp (umbral de ruido ±0.77 pp) → no significativa
 - Ni sesgo ni varianza superan el ruido de medida: el modelo está en el límite medible.
 
-**Conclusión.** Añadir L2 1e-4 a [128,128] con dropout 0,3 y early stopping da el menor error de dev de todo el proceso (3,58 ± 0,22 %). Ni el sesgo (-0,07 pp) ni la varianza (+0,65 pp) son significativos: es el punto de «fin» del diagrama de estrategias. La mejora frente a E38 (-0,09 pp) no es significativa.
+**Conclusión.** Añadir L2 1e-4 a [128,128] con dropout 0,3 y early stopping da el menor error de dev de todo el proceso (3,58 ± 0,22 %). Ni el sesgo (-0,07 pp) ni la varianza (+0,65 pp) son significativos: se cumple el criterio de parada. La mejora frente a E38 (-0,09 pp) no es significativa.
 
 **Siguiente paso.** Criterio de parada alcanzado. Antes de elegir, curva de aprendizaje sobre E44 y comparación de los finalistas con 10 semillas nuevas.
 

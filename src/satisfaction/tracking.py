@@ -181,9 +181,16 @@ def log_decision(
 
 
 def iter_runs(registry: Registry | None = None) -> Iterable[dict[str, Any]]:
-    """Latest ``run`` event per experiment, in first-registration order."""
+    """Latest ``run`` event per experiment, in first-registration order.
+
+    The narrative (diagnosis, hypothesis, change) reflects the latest
+    ``spec_revision`` of each experiment; the original stays in the registry.
+    """
     registry = registry or default_registry()
     latest: dict[str, dict[str, Any]] = {}
     for e in registry.events("run"):
-        latest[e["exp_id"]] = e
+        latest[e["exp_id"]] = dict(e)
+    for rev in registry.events("spec_revision"):
+        if rev["exp_id"] in latest:
+            latest[rev["exp_id"]].update(rev["current"])
     return latest.values()
