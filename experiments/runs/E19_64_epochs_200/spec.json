@@ -1,0 +1,46 @@
+{
+  "spec": {
+    "exp_id": "E19",
+    "name": "64_epochs_200",
+    "cycle": 2,
+    "phase": "bias",
+    "parent": "E04",
+    "diagnosis": "E04: sesgo evitable +0,3 pp (significativo), varianza +1,6 pp (significativa).",
+    "hypothesis": "Si E04 tampoco ha convergido en 100 épocas, duplicarlas reducirá el sesgo restante.",
+    "change": "Épocas 100 → 200.",
+    "model": {
+      "hidden_units": [
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 200,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "ee366c6af9e1fb3d",
+  "changed_fields": [
+    {
+      "field": "train.epochs",
+      "from": 100,
+      "to": 200
+    }
+  ]
+}

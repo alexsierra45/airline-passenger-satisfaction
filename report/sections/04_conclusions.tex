@@ -1,14 +1,13 @@
 \section{Conclusiones}
 \label{sec:conclusions}
 
-\pending{Redactar al terminar. Puntos ya establecidos en el proceso de diseño:}
+\pending{Completar con el resultado en test.} Puntos establecidos en el proceso de diseño:
 \begin{itemize}
-  \item El problema es en gran parte lineal (13,6\,\% de error con regresión logística), pero las interacciones entre atributos explican más de la mitad del error restante.
-  \item Con unos 6.000 parámetros la red ya alcanza el error Bayesiano en entrenamiento. A partir de ahí el factor limitante es la varianza.
-  \item La varianza restante es de datos: la curva de aprendizaje no se ha aplanado con 20.714 ejemplos. Con las palancas clásicas (capacidad, iteraciones, L2, \emph{dropout}) la regularización solo trasladaba error entre sesgo y varianza, y el error de validación se estancó en torno al 4\,\% (ciclos 1 y 2).
-  \item La mejora más importante tras alcanzar el error Bayes en entrenamiento no ha venido de la arquitectura ni del optimizador, sino de la normalización: estandarizar las entradas con estadísticos de entrenamiento bajó el error de validación del 4,05\,\% al 3,72\,\%, y con más \emph{dropout} se llegó al 3,55\,\% (E18).
-  \item Los optimizadores alternativos (SGD con momentum, RMSprop, AdamW, decaimiento del lr) y la \emph{batch normalization} no mejoran a Adam en este problema. El análisis por componentes (E13, E14) apunta a que el momentum es la parte de Adam que estabiliza el entrenamiento.
-  \item El análisis de errores muestra que la red falla sobre todo con pasajeros satisfechos que viajan por motivos personales en clase \emph{Eco}. Lo que separa a E18 del error Bayes es mayoritariamente varianza; un conjunto de redes o más datos serían las vías de mejora.
-  \item Con un conjunto de validación de 2.589 ejemplos, diferencias inferiores a $\sim$0,9\,pp entre entrenamientos aislados no son significativas. Entrenar con varias semillas ha evitado tomar decisiones basadas en ruido.
+  \item El problema es en gran parte lineal (13,6\,\% de error con regresión logística), pero las interacciones entre atributos explican más de la mitad del error restante. Estandarizar las entradas con los estadísticos de entrenamiento mejora la optimización desde el primer modelo.
+  \item Con redes pequeñas, el sesgo está limitado por la capacidad y no por el algoritmo de optimización: Adam, SGD con momentum y RMSprop dan el mismo resultado, y el decaimiento del lr, ELU o la \emph{batch normalization} no ayudan.
+  \item Sin regularización, el error de validación es mínimo entre 800 y 2.000 parámetros: reducir la complejidad es una forma de regularizar. Sin embargo, una red con capacidad sobrante y \emph{dropout} generaliza significativamente mejor que la red pequeña, y la combinación de \emph{dropout}, L2 suave y \emph{early stopping} es la mejor regularización encontrada.
+  \item Desde el ciclo 4, todas las configuraciones regularizadas con capacidad suficiente quedan entre el 3,6 y el 3,9\,\% de error de validación, sin diferencias significativas. Siguiendo la regla de decisión fijada de antemano, se elige la más sencilla: \code{[64,64]} con 6.072 parámetros y 3,87 $\pm$ 0,25\,\%.
+  \item La curva de aprendizaje y el análisis de errores indican que lo que separa al modelo del 3\,\% de referencia es varianza por falta de datos. Más datos o un conjunto de redes serían las vías de mejora.
+  \item Con 2.589 ejemplos de validación, diferencias inferiores a $\sim$0,9\,pp entre entrenamientos aislados no son significativas. Entrenar cada configuración con varias semillas, y reentrenar los finalistas con semillas nuevas, ha evitado tomar decisiones basadas en ruido y ha corregido el sesgo de selección.
 \end{itemize}
-\pending{Resultado en test, comparación con el error Bayesiano y posibles mejoras.}
+\pending{Resultado en test, comparación con el error de validación y con el error Bayesiano.}

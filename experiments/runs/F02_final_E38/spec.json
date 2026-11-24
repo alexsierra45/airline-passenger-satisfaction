@@ -1,0 +1,69 @@
+{
+  "spec": {
+    "exp_id": "F02",
+    "name": "final_E38",
+    "cycle": 7,
+    "phase": "selection",
+    "parent": "E38",
+    "diagnosis": "E38 no es significativamente peor que el mejor modelo (E44) con 5 semillas.",
+    "hypothesis": "Con 10 semillas nuevas, independientes de las usadas para elegirlo, se estima su error de dev sin sesgo de selección y con la mitad de error estándar entre semillas.",
+    "change": "Misma configuración, reentrenada con las semillas 5-14.",
+    "model": {
+      "hidden_units": [
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ]
+  },
+  "config_hash": "916819bd5468dcdc",
+  "changed_fields": [
+    {
+      "field": "seeds",
+      "from": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "to": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  ]
+}

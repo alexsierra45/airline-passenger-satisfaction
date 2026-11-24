@@ -1,0 +1,50 @@
+{
+  "spec": {
+    "exp_id": "E18",
+    "name": "width_128",
+    "cycle": 2,
+    "phase": "bias",
+    "parent": "E04",
+    "diagnosis": "E04: sesgo evitable +0,3 pp (significativo), varianza +1,6 pp (significativa).",
+    "hypothesis": "Entre 64 (sesgo +0,3) y 256 (memoriza) debe estar la anchura que lleva el train al Bayes.",
+    "change": "Anchura 64 → 128.",
+    "model": {
+      "hidden_units": [
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "85cfb311b726ae27",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        64
+      ],
+      "to": [
+        128
+      ]
+    }
+  ]
+}

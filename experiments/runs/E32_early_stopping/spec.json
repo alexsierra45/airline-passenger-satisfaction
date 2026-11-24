@@ -1,0 +1,52 @@
+{
+  "spec": {
+    "exp_id": "E32",
+    "name": "early_stopping",
+    "cycle": 3,
+    "phase": "variance",
+    "parent": "E17",
+    "diagnosis": "E17: error de train 1,11 % (memoriza), varianza +5,1 pp (significativa).",
+    "hypothesis": "La pérdida de dev de una red que memoriza alcanza un mínimo y luego sube; parar en ese mínimo evita la fase de sobreajuste.",
+    "change": "Early stopping sobre la pérdida de dev (paciencia 15, recupera los mejores pesos, máximo 300 épocas).",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "b0d73227c812ce14",
+  "changed_fields": [
+    {
+      "field": "train.epochs",
+      "from": 100,
+      "to": 300
+    },
+    {
+      "field": "train.early_stopping_patience",
+      "from": null,
+      "to": 15
+    }
+  ]
+}

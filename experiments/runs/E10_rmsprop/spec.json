@@ -1,0 +1,46 @@
+{
+  "spec": {
+    "exp_id": "E10",
+    "name": "rmsprop",
+    "cycle": 1,
+    "phase": "bias",
+    "parent": "E03",
+    "diagnosis": "E03: sesgo evitable +1,8 pp (significativo), varianza +0,7 pp (no significativa).",
+    "hypothesis": "RMSprop adapta el lr por parámetro pero no tiene momentum. Comparado con Adam (que combina ambos) y con E09, aísla qué componente importa.",
+    "change": "Adam → RMSprop (lr 1e-3, ρ 0,9).",
+    "model": {
+      "hidden_units": [
+        16
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "rmsprop",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "f2cc5041db321696",
+  "changed_fields": [
+    {
+      "field": "train.optimizer",
+      "from": "adam",
+      "to": "rmsprop"
+    }
+  ]
+}

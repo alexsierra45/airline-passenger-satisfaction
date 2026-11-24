@@ -31,7 +31,7 @@ La preparación se hace con el notebook proporcionado por el profesor (\code{Pre
   \item \textbf{Variables categóricas.} Ninguna tiene orden natural, así que se codifican con \emph{one-hot} sin eliminar ninguna categoría (\code{drop\_first=False}). Resultan 27 atributos de entrada, entre ellos pares complementarios (p.\,ej. \code{Gender\_female} y \code{Gender\_male}). Esta redundancia no perjudica a una red entrenada por descenso de gradiente y se mantiene (nota N05 del registro).
   \item \textbf{Distribución de clases.} 14.528 pasajeros no satisfechos (56,1\,\%) frente a 11.365 satisfechos (43,9\,\%). El desbalance es moderado: el clasificador que siempre predice la clase mayoritaria tiene un 43,9\,\% de error, y la accuracy es una métrica adecuada sin reponderar las clases.
   \item \textbf{Composición de la muestra.} Predominan los clientes leales (21.111 frente a 4.782) y los viajes de negocios (17.980 frente a 7.913). Por clase hay 12.457 pasajeros en \emph{Business}, 11.524 en \emph{Eco} y 1.912 en \emph{Eco Plus}. El género está equilibrado.
-  \item \textbf{Escalado.} Todos los atributos se escalan con min-max al intervalo $[0,1]$.
+  \item \textbf{Escalado.} Todos los atributos se escalan con min-max al intervalo $[0,1]$. Quedan en el mismo rango, pero no centrados: sus medias van de 0,1 a 0,9. Sobre estos ficheros, el proceso de diseño añade una estandarización con media y desviación de entrenamiento (sección~\ref{sec:baselines}).
 \end{itemize}
 
 \begin{figure}[htbp]

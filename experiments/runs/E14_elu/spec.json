@@ -1,0 +1,46 @@
+{
+  "spec": {
+    "exp_id": "E14",
+    "name": "elu",
+    "cycle": 1,
+    "phase": "bias",
+    "parent": "E03",
+    "diagnosis": "E03: sesgo evitable +1,8 pp (significativo), varianza +0,7 pp (no significativa).",
+    "hypothesis": "ELU no anula las preactivaciones negativas (no hay neuronas «muertas») y tiene media de activación más cercana a cero; puede aprovechar mejor las 16 neuronas.",
+    "change": "Activación ReLU → ELU (se mantiene la inicialización He).",
+    "model": {
+      "hidden_units": [
+        16
+      ],
+      "activation": "elu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "025ca97627d00cba",
+  "changed_fields": [
+    {
+      "field": "model.activation",
+      "from": "relu",
+      "to": "elu"
+    }
+  ]
+}

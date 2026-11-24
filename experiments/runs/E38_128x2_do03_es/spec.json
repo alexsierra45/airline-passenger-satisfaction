@@ -1,0 +1,53 @@
+{
+  "spec": {
+    "exp_id": "E38",
+    "name": "128x2_do03_es",
+    "cycle": 5,
+    "phase": "bias",
+    "parent": "E36",
+    "diagnosis": "E36: sesgo +0,25 pp (en el límite), varianza +0,58 pp (no significativa).",
+    "hypothesis": "Con dropout y early stopping, duplicar la anchura debería eliminar el sesgo restante sin que la varianza vuelva a dispararse.",
+    "change": "Anchura de las dos capas 64 → 128.",
+    "model": {
+      "hidden_units": [
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "15eafecab4f35319",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        128,
+        128
+      ]
+    }
+  ]
+}

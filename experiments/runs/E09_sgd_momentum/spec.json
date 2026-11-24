@@ -1,0 +1,51 @@
+{
+  "spec": {
+    "exp_id": "E09",
+    "name": "sgd_momentum",
+    "cycle": 1,
+    "phase": "bias",
+    "parent": "E03",
+    "diagnosis": "E03: sesgo evitable +1,8 pp (significativo), varianza +0,7 pp (no significativa).",
+    "hypothesis": "SGD con momentum (Polyak) acumula los gradientes pasados; según Wilson et al. puede llegar a soluciones distintas de Adam. Se comprueba si optimiza mejor este problema.",
+    "change": "Adam → SGD con momentum 0,9; el lr pasa a 1e-2 porque SGD no normaliza el tamaño del paso.",
+    "model": {
+      "hidden_units": [
+        16
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "sgd",
+      "learning_rate": 0.01,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "808b861680220142",
+  "changed_fields": [
+    {
+      "field": "train.optimizer",
+      "from": "adam",
+      "to": "sgd"
+    },
+    {
+      "field": "train.learning_rate",
+      "from": 0.001,
+      "to": 0.01
+    }
+  ]
+}

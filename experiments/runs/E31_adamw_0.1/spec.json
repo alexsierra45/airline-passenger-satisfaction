@@ -1,0 +1,53 @@
+{
+  "spec": {
+    "exp_id": "E31",
+    "name": "adamw_0.1",
+    "cycle": 3,
+    "phase": "variance",
+    "parent": "E17",
+    "diagnosis": "E17: error de train 1,11 % (memoriza), varianza +5,1 pp (significativa).",
+    "hypothesis": "Con Adam, la L2 se reescala con el lr adaptativo de cada peso. AdamW encoge todos los pesos por igual (weight decay desacoplado) y debería regularizar de forma más predecible.",
+    "change": "Adam → AdamW con weight decay 0.1.",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adamw",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0,
+      "weight_decay": 0.1
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "6dad96d56c4c4ca2",
+  "changed_fields": [
+    {
+      "field": "train.optimizer",
+      "from": "adam",
+      "to": "adamw"
+    },
+    {
+      "field": "train.weight_decay",
+      "from": 0.0,
+      "to": 0.1
+    }
+  ]
+}

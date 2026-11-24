@@ -1,0 +1,52 @@
+{
+  "spec": {
+    "exp_id": "E17",
+    "name": "64x2",
+    "cycle": 2,
+    "phase": "bias",
+    "parent": "E04",
+    "diagnosis": "E04: sesgo evitable +0,3 pp (significativo), varianza +1,6 pp (significativa).",
+    "hypothesis": "Componer dos capas de 64 debería eliminar el sesgo restante; se espera más varianza.",
+    "change": "Profundidad 1 → 2 capas de 64.",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "4fb5107774b1a447",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        64
+      ],
+      "to": [
+        64,
+        64
+      ]
+    }
+  ]
+}

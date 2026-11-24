@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "exp_id": "E43",
+    "name": "128x2_do05_es",
+    "cycle": 6,
+    "phase": "variance",
+    "parent": "E38",
+    "diagnosis": "E38: sesgo −0,3 pp (no significativo), varianza +0,96 pp (significativa).",
+    "hypothesis": "Si 0,4 no basta, 0,5 (el valor de referencia de Srivastava et al.) debería cerrar la varianza; si devuelve sesgo, el óptimo está entre ambos.",
+    "change": "Dropout 0,3 → 0,5.",
+    "model": {
+      "hidden_units": [
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.5,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "b42c9bb708d85b45",
+  "changed_fields": [
+    {
+      "field": "model.dropout",
+      "from": 0.3,
+      "to": 0.5
+    }
+  ]
+}

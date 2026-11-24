@@ -1,0 +1,55 @@
+{
+  "spec": {
+    "exp_id": "E39",
+    "name": "64x3_do03_es",
+    "cycle": 5,
+    "phase": "bias",
+    "parent": "E36",
+    "diagnosis": "E36: sesgo +0,25 pp (en el límite), varianza +0,58 pp (no significativa).",
+    "hypothesis": "Una tercera capa compone interacciones de orden superior; con regularización debería reducir el sesgo.",
+    "change": "Profundidad 2 → 3 capas de 64.",
+    "model": {
+      "hidden_units": [
+        64,
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "a77fc78892a2412b",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        64,
+        64,
+        64
+      ]
+    }
+  ]
+}

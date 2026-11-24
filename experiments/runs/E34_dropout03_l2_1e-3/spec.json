@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "exp_id": "E34",
+    "name": "dropout03_l2_1e-3",
+    "cycle": 4,
+    "phase": "variance",
+    "parent": "E28",
+    "diagnosis": "E28: sesgo +0,2 pp (no significativo), varianza +0,85 pp (en el límite).",
+    "hypothesis": "La L2 1e-3 fue la más eficaz por separado; combinada con el dropout puede regularizar de más y devolver sesgo.",
+    "change": "Se añade L2 con λ = 1e-3.",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "fa69dc83c0307b8f",
+  "changed_fields": [
+    {
+      "field": "model.l2",
+      "from": 0.0,
+      "to": 0.001
+    }
+  ]
+}

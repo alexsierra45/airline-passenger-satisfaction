@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "exp_id": "E41",
+    "name": "64x2_do02_es",
+    "cycle": 5,
+    "phase": "bias",
+    "parent": "E36",
+    "diagnosis": "E36: sesgo +0,25 pp (en el límite), varianza +0,58 pp (no significativa).",
+    "hypothesis": "Con early stopping controlando la varianza, menos dropout puede devolver capacidad efectiva y reducir el sesgo.",
+    "change": "Dropout 0,3 → 0,2.",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.2,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "9d5a3da5e998c437",
+  "changed_fields": [
+    {
+      "field": "model.dropout",
+      "from": 0.3,
+      "to": 0.2
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "spec": {
+    "exp_id": "E04",
+    "name": "width_64",
+    "cycle": 1,
+    "phase": "bias",
+    "parent": "E03",
+    "diagnosis": "E03: sesgo evitable +1,8 pp (significativo), varianza +0,7 pp (no significativa).",
+    "hypothesis": "Con 16 neuronas la capa oculta limita las combinaciones de atributos representables; más anchura debería bajar el error de train.",
+    "change": "Anchura de la capa oculta 16 → 64.",
+    "model": {
+      "hidden_units": [
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "a719d0a0209a9b69",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        16
+      ],
+      "to": [
+        64
+      ]
+    }
+  ]
+}

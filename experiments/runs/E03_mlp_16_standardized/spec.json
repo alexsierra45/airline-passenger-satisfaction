@@ -1,0 +1,46 @@
+{
+  "spec": {
+    "exp_id": "E03",
+    "name": "mlp_16_standardized",
+    "cycle": 0,
+    "phase": "preprocessing",
+    "parent": "E02",
+    "diagnosis": "Los atributos están en [0,1] pero no centrados (medias de 0,1 a 0,9, N04).",
+    "hypothesis": "Con entradas siempre positivas, los gradientes de los pesos que llegan a una misma neurona comparten signo y el descenso avanza en zigzag (LeCun et al., 1998). Centrar y escalar con los estadísticos de entrenamiento debería acelerar la convergencia y bajar el error en las mismas épocas.",
+    "change": "Capa de estandarización al inicio de la red, con μ y σ calculados solo con la partición de entrenamiento (los mismos se aplican a dev y test).",
+    "model": {
+      "hidden_units": [
+        16
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "aea5670243575267",
+  "changed_fields": [
+    {
+      "field": "model.input_normalization",
+      "from": "none",
+      "to": "standardize"
+    }
+  ]
+}

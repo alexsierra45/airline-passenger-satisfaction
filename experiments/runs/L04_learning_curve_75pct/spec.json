@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "exp_id": "L04",
+    "name": "learning_curve_75pct",
+    "cycle": 6,
+    "phase": "diagnostic",
+    "parent": "E44",
+    "diagnosis": "E44: ni sesgo ni varianza significativos; las herramientas de los ciclos 3-6 ya no mejoran el dev.",
+    "hypothesis": "Si el error restante se debe a la falta de datos, el error de dev bajará de forma sostenida al aumentar el tamaño del entrenamiento.",
+    "change": "Misma configuración que E44 entrenada con el 75% del conjunto de entrenamiento.",
+    "model": {
+      "hidden_units": [
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 0.75
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "d534eeb8050df429",
+  "changed_fields": [
+    {
+      "field": "train.train_fraction",
+      "from": 1.0,
+      "to": 0.75
+    }
+  ]
+}

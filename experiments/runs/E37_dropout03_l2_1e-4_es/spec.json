@@ -1,0 +1,52 @@
+{
+  "spec": {
+    "exp_id": "E37",
+    "name": "dropout03_l2_1e-4_es",
+    "cycle": 4,
+    "phase": "variance",
+    "parent": "E33",
+    "diagnosis": "E33 (dropout 0,3 + L2 1e-4): varianza +0,5 pp (no significativa), sesgo +0,4 pp (significativo). El early stopping mejoró significativamente a E28 por separado (E36).",
+    "hypothesis": "La L2 suave y el early stopping actúan sobre aspectos distintos (tamaño de los pesos frente a número de épocas); combinados podrían sumar sus mejoras.",
+    "change": "Se añade early stopping (paciencia 15, recupera los mejores pesos, máximo 300 épocas).",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "bb964110a2efb8e5",
+  "changed_fields": [
+    {
+      "field": "train.epochs",
+      "from": 100,
+      "to": 300
+    },
+    {
+      "field": "train.early_stopping_patience",
+      "from": null,
+      "to": 15
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "spec": {
+    "exp_id": "E22",
+    "name": "32x2",
+    "cycle": 2,
+    "phase": "bias",
+    "parent": "E06",
+    "diagnosis": "E06: sesgo evitable +1,0 pp (significativo), varianza +0,8 pp (no significativa).",
+    "hypothesis": "La profundidad fue la herramienta más eficiente; duplicando la anchura de las dos capas debería reducirse el sesgo manteniendo pocos parámetros.",
+    "change": "Anchura de las dos capas 16 → 32.",
+    "model": {
+      "hidden_units": [
+        32,
+        32
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "f352e9f50c6c3cba",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        16,
+        16
+      ],
+      "to": [
+        32,
+        32
+      ]
+    }
+  ]
+}

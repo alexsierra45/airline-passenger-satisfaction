@@ -1,0 +1,53 @@
+{
+  "spec": {
+    "exp_id": "E35",
+    "name": "dropout03_adamw_0.1",
+    "cycle": 4,
+    "phase": "variance",
+    "parent": "E28",
+    "diagnosis": "E28: sesgo +0,2 pp (no significativo), varianza +0,85 pp (en el límite).",
+    "hypothesis": "El weight decay desacoplado de AdamW igualó a la L2 por separado; combinado con el dropout podría reducir la varianza restante.",
+    "change": "Adam → AdamW con weight decay 0,1.",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adamw",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0,
+      "weight_decay": 0.1
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "1a9722002f32cdcd",
+  "changed_fields": [
+    {
+      "field": "train.optimizer",
+      "from": "adam",
+      "to": "adamw"
+    },
+    {
+      "field": "train.weight_decay",
+      "from": 0.0,
+      "to": 0.1
+    }
+  ]
+}
