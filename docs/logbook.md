@@ -1,6 +1,6 @@
 # Bitácora del proceso de diseño
 
-> Generada automáticamente desde `experiments/registry.jsonl` con `make report`. No editar a mano: cualquier cambio se registra desde los notebooks (`log_note`, `log_decision`, `run_experiment`).
+> Generada automáticamente desde `experiments/registry.jsonl` con `make report`. No editar a mano: cualquier cambio se registra desde los notebooks (`run_experiment` y las celdas Markdown de notas y conclusiones).
 
 ## Notas del proyecto
 
@@ -28,11 +28,11 @@ Cambiar de optimizador (SGD con momentum, RMSprop) o entrenar el doble de época
 
 La red [64,64] con dropout (4,06 %) generaliza claramente mejor que la red simple [64] sin regularizar (4,90 %). La L2, AdamW y el early stopping, en cambio, solo llegan al nivel de la red simple. El dropout mantiene la capacidad de la red pero impide que dependa de neuronas concretas.
 
-### N05 · Propiedad del problema — Dónde se equivoca la red
+### N05 · Propiedad del problema — Dónde se equivoca la red (revisión 2)
 
-*2026-11-29T17:08:52+01:00*
+*2026-11-29T21:37:52+01:00*
 
-El 2,6 % de dev se falla en las 5 repeticiones, y solo el 0,5 % con mucha confianza, así que hay pocos casos que parezcan errores de etiqueta. El resto de errores (2,6 %) aparece solo en algunas repeticiones. Los falsos negativos (43) casi duplican a los falsos positivos (23). Son sobre todo pasajeros satisfechos que viajan por motivos personales en clase Eco (solo el 7 % en Business) y que valoran alto el wifi a bordo y el embarque online: la red ha aprendido que ese perfil suele estar insatisfecho y falla con la minoría que no lo está. Los falsos positivos son todos viajeros de negocios que, pese a valoraciones aceptables, no quedaron satisfechos.
+El 2,6 % de dev se falla en las 5 repeticiones y otro 2,6 % solo en algunas, casos frontera que dependen de la inicialización. Solo el 0,5 % se falla siempre y con mucha seguridad, y la mayoría de los errores tienen probabilidades cercanas a 0,5: la red duda, y hay pocos casos que parezcan etiquetas mal puestas. Los falsos negativos (43) son pasajeros satisfechos que viajan sobre todo por motivos personales y casi nunca en Business, un perfil que suele estar insatisfecho; lo que los distingue son las buenas valoraciones del wifi y del embarque online. Los falsos positivos (23) son viajeros de negocios, un perfil que suele salir satisfecho, que no lo estaban aunque sus valoraciones se parecen a las de los satisfechos. La red no falla al azar: falla con los pasajeros que se salen del comportamiento típico de su grupo, y para aprender esas excepciones harían falta más ejemplos de ellas.
 
 ## Experimentos
 

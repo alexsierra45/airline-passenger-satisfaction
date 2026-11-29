@@ -169,7 +169,6 @@ class DevData:
 
     train: DataSplit
     dev: DataSplit
-    feature_names: list[str]
     data_fingerprint: str
     splits_fingerprint: str
 
@@ -194,7 +193,6 @@ def load_dev_splits() -> DevData:
     return DevData(
         train=_take("train", x, t, splits["indices"]["train"]),
         dev=_take("dev", x, t, splits["indices"]["dev"]),
-        feature_names=list(x.columns),
         data_fingerprint=splits["data_fingerprint"],
         splits_fingerprint=fingerprint(splits["indices"]),
     )

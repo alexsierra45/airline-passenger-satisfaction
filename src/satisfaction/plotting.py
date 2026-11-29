@@ -21,7 +21,6 @@ from . import config
 
 TRAIN_COLOR = "#2a78d6"
 DEV_COLOR = "#eb6834"
-TEST_COLOR = "#1baf7a"
 REFERENCE_COLOR = "#52514e"
 TEXT_PRIMARY = "#0b0b0b"
 TEXT_SECONDARY = "#52514e"
@@ -264,21 +263,6 @@ def plot_error_confidence(mean_proba: np.ndarray, t: np.ndarray, errors_per_exam
     ax.set_title(title)
     ax.legend(fontsize=8)
     ax.grid(axis="x", visible=False)
-    fig.tight_layout()
-    return fig
-
-
-def plot_feature_profile(profile: pd.DataFrame, title: str, width: float = 7.0) -> plt.Figure:
-    """Horizontal bars of standardised mean differences (errors vs correct)."""
-    effect = profile["diferencia (σ)"][::-1]
-    fig, ax = plt.subplots(figsize=(width, 0.32 * len(effect) + 1.2))
-    colors = [DEV_COLOR if v > 0 else TRAIN_COLOR for v in effect.values]
-    ax.barh(range(len(effect)), effect.values, color=colors, height=0.65)
-    ax.set_yticks(range(len(effect)), effect.index, fontsize=8)
-    ax.axvline(0, color=REFERENCE_COLOR, linewidth=0.8)
-    ax.set_xlabel("Diferencia de medias errores − aciertos (en desviaciones típicas)")
-    ax.set_title(title)
-    ax.grid(axis="y", visible=False)
     fig.tight_layout()
     return fig
 

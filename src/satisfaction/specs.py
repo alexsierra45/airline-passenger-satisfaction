@@ -14,10 +14,9 @@ import json
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any, Literal
 
-# The phase states WHICH PROBLEM an experiment attacks (lecture 2.1 flowchart), not which
-# technique it uses: optimizers, normalization, architecture... are tools inside it.
-Phase = Literal["baseline", "preprocessing", "bias", "variance", "diagnostic", "selection"]
-PHASES: tuple[str, ...] = ("baseline", "preprocessing", "bias", "variance", "diagnostic", "selection")
+# The phase states WHICH PROBLEM an experiment attacks, not which technique it uses.
+Phase = Literal["baseline", "preprocessing", "bias", "variance", "diagnostic"]
+PHASES: tuple[str, ...] = ("baseline", "preprocessing", "bias", "variance", "diagnostic")
 
 
 def _sci(value: float) -> str:
@@ -32,7 +31,7 @@ def _sci(value: float) -> str:
 # of the configuration hash while they hold their default value, so the hashes
 # (and caches) of earlier experiments stay valid.
 _ADDED_MODEL_FIELDS = {"input_normalization": "none"}
-_ADDED_TRAIN_FIELDS = {"lr_decay_rate": None, "weight_decay": 0.0}
+_ADDED_TRAIN_FIELDS = {"weight_decay": 0.0}
 
 
 def _strip_added(d: dict[str, Any], added: dict[str, Any]) -> dict[str, Any]:
@@ -50,8 +49,6 @@ def variant(spec: "ExperimentSpec", default_epochs: int = 100) -> str:
         parts.append(f"{spec.train.optimizer} lr={_sci(spec.train.learning_rate)}")
     if spec.train.weight_decay:
         parts.append(f"WD={_sci(spec.train.weight_decay)}")
-    if spec.train.lr_decay_rate is not None:
-        parts.append(f"lr×{spec.train.lr_decay_rate:g}/ép")
     if spec.train.early_stopping_patience is not None:
         parts.append(f"ES(p={spec.train.early_stopping_patience})")
     if spec.train.epochs != default_epochs:
@@ -102,15 +99,12 @@ class TrainConfig:
     epochs: int = 100
     early_stopping_patience: int | None = None
     train_fraction: float = 1.0  # < 1 only for learning-curve diagnostics
-    lr_decay_rate: float | None = None  # exponential decay applied once per epoch (staircase)
     weight_decay: float = 0.0  # decoupled weight decay, only for optimizer="adamw"
 
     def describe(self) -> str:
         parts = [f"{self.optimizer} lr={_sci(self.learning_rate)}", f"bs={self.batch_size}", f"ép={self.epochs}"]
         if self.weight_decay:
             parts.append(f"WD={_sci(self.weight_decay)}")
-        if self.lr_decay_rate is not None:
-            parts.append(f"lr×{self.lr_decay_rate:g}/ép")
         if self.early_stopping_patience is not None:
             parts.append(f"ES(p={self.early_stopping_patience})")
         if self.train_fraction < 1.0:

@@ -19,7 +19,7 @@ Práctica de los Temas 1 y 2 de *Redes de neuronas artificiales y reinforcement 
 │   ├── specs.py              # ExperimentSpec / ModelConfig / TrainConfig
 │   ├── models.py             # build_mlp
 │   ├── training.py           # run_experiment (5 semillas, caché, inmutabilidad), freeze_final_spec
-│   ├── tracking.py           # registro append-only, log_note, log_decision
+│   ├── tracking.py           # registro append-only, log_note
 │   ├── diagnostics.py        # sesgo evitable, varianza, error estándar, comparaciones
 │   ├── plotting.py           # figuras (estilo único)
 │   └── reporting.py          # tablas .tex, figuras y bitácora generadas desde el registro

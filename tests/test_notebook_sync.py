@@ -4,12 +4,18 @@ import pytest
 from satisfaction.notebook_sync import (
     ParsedDecision,
     ParsedNote,
-    decision_markdown,
-    note_markdown,
     parse_cell,
     sync_notebook,
 )
-from satisfaction.tracking import Registry
+from satisfaction.tracking import NOTE_KIND_LABELS, Registry
+
+
+def note_markdown(note_id, kind, title, text):
+    return f"<!-- note: {note_id} kind={kind} -->\n#### {note_id} · {NOTE_KIND_LABELS[kind]} — {title}\n\n{text}"
+
+
+def decision_markdown(exp_id, conclusion, next_step):
+    return f"<!-- decision: {exp_id} -->\n**Conclusión {exp_id}.** {conclusion}\n\n**Siguiente paso.** {next_step}"
 
 
 def test_note_round_trip():

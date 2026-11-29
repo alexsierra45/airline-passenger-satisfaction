@@ -94,9 +94,7 @@ def train_one_seed(spec: ExperimentSpec, seed: int, data: DevData, verbose: int 
     configure_determinism()
     keras.utils.set_random_seed(seed)
     train = subsample(data.train, spec.train.train_fraction)
-    steps_per_epoch = int(np.ceil(train.n / spec.train.batch_size))
-    model = build_mlp(spec.model, spec.train, data.input_dim, name=spec.exp_id,
-                      adapt_data=train.x, steps_per_epoch=steps_per_epoch)
+    model = build_mlp(spec.model, spec.train, data.input_dim, name=spec.exp_id, adapt_data=train.x)
     callbacks = []
     if spec.train.early_stopping_patience is not None:
         callbacks.append(keras.callbacks.EarlyStopping(

@@ -18,7 +18,6 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-import pandas as pd
 
 from . import config
 
@@ -159,8 +158,6 @@ class ErrorAnalysis:
 
 def error_analysis(dev_proba: "np.ndarray", t: "np.ndarray", threshold: float = 0.5) -> ErrorAnalysis:
     """``dev_proba``: seeds x examples matrix of P(satisfied); ``t``: 0/1 labels."""
-    import numpy as np
-
     t = np.asarray(t).astype(int)
     preds = (dev_proba >= threshold).astype(int)
     wrong = preds != t[None, :]
@@ -174,12 +171,3 @@ def error_analysis(dev_proba: "np.ndarray", t: "np.ndarray", threshold: float = 
         mean_seed_error=float(wrong.mean()),
         ensemble_error=float(((mean_proba >= threshold).astype(int) != t).mean()),
     )
-
-
-def feature_profile(frame: "pd.DataFrame", mask: "np.ndarray", top: int = 10) -> "pd.DataFrame":
-    """Standardised mean difference of each attribute: errors (mask) vs. the rest."""
-    a, b = frame[mask], frame[~mask]
-    std = frame.std(ddof=0).replace(0, np.nan)
-    effect = ((a.mean() - b.mean()) / std).dropna()
-    out = pd.DataFrame({"media en errores": a.mean(), "media en aciertos": b.mean(), "diferencia (σ)": effect})
-    return out.loc[effect.abs().sort_values(ascending=False).index[:top]]

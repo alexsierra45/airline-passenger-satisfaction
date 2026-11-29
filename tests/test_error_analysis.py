@@ -1,7 +1,6 @@
 import numpy as np
-import pandas as pd
 
-from satisfaction.diagnostics import error_analysis, feature_profile
+from satisfaction.diagnostics import error_analysis
 
 
 def test_error_analysis_counts():
@@ -17,8 +16,3 @@ def test_error_analysis_counts():
     assert ea.summary()["consistentes: falsos positivos"] == 1
     assert ea.mean_seed_error == 5 / 8
 
-
-def test_feature_profile_sign():
-    frame = pd.DataFrame({"a": [1.0, 1.0, 0.0, 0.0], "b": [0.0, 1.0, 0.0, 1.0]})
-    prof = feature_profile(frame, np.array([True, True, False, False]), top=2)
-    assert prof.index[0] == "a" and prof.loc["a", "diferencia (σ)"] > 0

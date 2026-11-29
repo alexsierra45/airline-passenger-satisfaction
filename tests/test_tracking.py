@@ -5,7 +5,7 @@ import pytest
 
 from satisfaction.data import DataSplit, DevData
 from satisfaction.specs import ExperimentSpec, ModelConfig, TrainConfig, config_diff
-from satisfaction.tracking import Registry, log_decision, log_note
+from satisfaction.tracking import Registry, log_note
 from satisfaction.training import ExperimentConflictError, run_experiment
 
 
@@ -16,7 +16,7 @@ def tiny_data():
     t = (x[:, 0] > 0.5).astype("float32")
     split = lambda name, s: DataSplit(name, x[s], t[s], np.arange(200)[s])  # noqa: E731
     return DevData(split("train", slice(0, 160)), split("dev", slice(160, 200)),
-                   [f"f{i}" for i in range(5)], "datafp", "splitfp")
+                   "datafp", "splitfp")
 
 
 @pytest.fixture
@@ -73,16 +73,10 @@ def test_child_records_changed_fields(tiny_data, spec, tmp_path):
     assert config_diff(spec, child)[0]["field"] == "model.hidden_units"
 
 
-def test_notes_and_decisions_are_idempotent_with_revisions(tiny_data, spec, tmp_path):
+def test_notes_are_idempotent_with_revisions(tmp_path):
     registry = Registry(tmp_path / "registry.jsonl")
     log_note("N1", "t", "a", registry=registry, show=False)
     log_note("N1", "t", "a", registry=registry, show=False)
     log_note("N1", "t", "b", registry=registry, show=False)
     notes = registry.events("note")
     assert [n["revision"] for n in notes] == [1, 2]
-    with pytest.raises(KeyError):
-        log_decision("T01", "c", "n", registry=registry, show=False)
-    _run(spec, tiny_data, tmp_path, registry)
-    log_decision("T01", "c", "n", registry=registry, show=False)
-    log_decision("T01", "c", "n", registry=registry, show=False)
-    assert len(registry.events("decision")) == 1
