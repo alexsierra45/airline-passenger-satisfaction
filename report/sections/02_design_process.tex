@@ -240,25 +240,50 @@ La figura~\ref{fig:tree} muestra el árbol completo de decisiones y la tabla~\re
 \FloatBarrier
 \subsection{Análisis de errores}
 
-Para entender qué falla todavía, se revisaron los ejemplos de validación que E17 clasifica mal (figura~\ref{fig:errors}).
+Una vez elegido el modelo, conviene entender qué ejemplos de validación sigue clasificando mal y por qué. El análisis responde a tres preguntas.
+
+\paragraph{¿Son errores de la red o del azar?} E17 se entrenó 5 veces, cada vez con pesos iniciales distintos, así que cada pasajero de validación tiene 5 predicciones. Esto permite separar dos tipos de error:
 \begin{itemize}
-  \item El 2,6\,\% se falla en las 5 repeticiones y otro 2,6\,\% solo en algunas: estos últimos dependen de la inicialización.
-  \item Solo un 0,5\,\% se falla siempre y con mucha confianza, así que hay pocos casos que parezcan errores de etiqueta.
-  \item Los falsos negativos (43) casi duplican a los falsos positivos (23). Son sobre todo pasajeros satisfechos que viajan por motivos personales en clase \emph{Eco} y valoran alto el wifi a bordo y el embarque online: la red ha aprendido que ese perfil suele estar insatisfecho y falla con la minoría que no lo está.
-  \item Los falsos positivos son viajeros de negocios que no quedaron satisfechos pese a dar valoraciones aceptables.
+  \item \textbf{Errores que se cometen siempre} (en las 5 repeticiones): el 2,6\,\% de la validación. Son pasajeros que la red, tal como está diseñada, no sabe clasificar.
+  \item \textbf{Errores que se cometen a veces} (en 1 a 4 repeticiones): otro 2,6\,\%. Son casos frontera, en los que acertar depende de la inicialización.
 \end{itemize}
+
+\paragraph{¿Hay etiquetas mal puestas?} Si la red falla siempre y además con mucha seguridad (por ejemplo, da un 95\,\% de probabilidad de \enquote{satisfecho} a un pasajero que respondió que no lo estaba), es posible que el error esté en la encuesta y no en la red. Solo ocurre en el 0,5\,\% de los casos. La figura~\ref{fig:errors} muestra que la mayoría de los errores tienen probabilidades cercanas a 0,5: la red duda, no se equivoca con convicción.
 
 \begin{figure}[htbp]
   \centering
-  \begin{subfigure}{0.49\textwidth}
-    \includegraphics[width=\textwidth]{error_confidence_E17}
-  \end{subfigure}
-  \begin{subfigure}{0.49\textwidth}
-    \includegraphics[width=\textwidth]{error_profile_E17}
-  \end{subfigure}
-  \caption{Errores de E17 en validación. Izquierda: probabilidad media de \enquote{satisfecho} en los errores de las 5 repeticiones (consistentes) y de solo algunas (esporádicos). Derecha: atributos que más distinguen los errores consistentes de los aciertos.}
+  \includegraphics[width=0.6\textwidth]{error_confidence_E17}
+  \caption{Probabilidad de \enquote{satisfecho} que da E17 (media de las 5 repeticiones) a los pasajeros de validación que clasifica mal. Naranja: errores que se cometen siempre; verde: errores que se cometen solo a veces. Cuanto más cerca de 0,5, más duda la red.}
   \label{fig:errors}
 \end{figure}
+
+\paragraph{¿A quién se equivoca?} La tabla~\ref{tab:error-profiles} compara los errores que se cometen siempre con los pasajeros bien clasificados.
+\begin{itemize}
+  \item \textbf{Falsos negativos (43): pasajeros satisfechos que la red da por insatisfechos.} Dos de cada tres viajan por motivos personales y casi ninguno vuela en \emph{Business}, un perfil que en los datos suele estar insatisfecho. Lo que los distingue son las buenas valoraciones del wifi y del embarque online, más altas que las de los insatisfechos. La red ha aprendido el patrón general del grupo y falla con la minoría que lo contradice.
+  \item \textbf{Falsos positivos (23): pasajeros insatisfechos que la red da por satisfechos.} Todos viajan por negocios, un perfil que normalmente sale satisfecho, y sus valoraciones se parecen más a las de los satisfechos que a las de los insatisfechos.
+\end{itemize}
+En resumen, la red no falla al azar: falla con los pasajeros que se salen del comportamiento típico de su grupo. Para aprender esas excepciones harían falta más ejemplos de ellas, lo que coincide con lo que indica la curva de aprendizaje.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Bien clasificados} & \multicolumn{2}{c}{Errores que se cometen siempre} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Satisfechos & No satisfechos & Falsos positivos & Falsos negativos \\
+\midrule
+Viaje de negocios (\%) & 95 & 50 & 100 & 33 \\
+Clase \emph{Business} (\%) & 80 & 27 & 48 & 7 \\
+Cliente leal (\%) & 90 & 76 & 70 & 86 \\
+Valoración del embarque online (0--5) & 4,0 & 2,7 & 3,7 & 3,8 \\
+Valoración del wifi a bordo (0--5) & 3,1 & 2,4 & 3,8 & 3,8 \\
+Valoración del entretenimiento (0--5) & 4,0 & 2,9 & 3,6 & 3,3 \\
+\bottomrule
+\end{tabular}
+\caption{Perfil medio de los pasajeros de validación según cómo los clasifica E17. Falsos positivos: insatisfechos clasificados como satisfechos (23). Falsos negativos: satisfechos clasificados como insatisfechos (43).}
+\label{tab:error-profiles}
+\end{table}
 
 \FloatBarrier
 \subsection{Modelo elegido}
