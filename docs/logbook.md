@@ -454,6 +454,70 @@ El 2,6 % de dev se falla en las 5 repeticiones, y solo el 0,5 % con mucha confia
 
 **Siguiente paso.** Se mantiene E17.
 
+### L01 · learning_curve_25pct
+
+- **Ciclo / fase:** 4 / Diagnóstico · **padre:** E17
+- **Configuración:** `[128,128] | entrada estandarizada | DO=0.3, L2=1e-4 | adam lr=1e-3, bs=64, ép=300, ES(p=15), train=25%` · semillas [0, 1, 2, 3, 4]
+- **Campos cambiados respecto al padre:** `train.train_fraction`: 1.0 → 0.25
+- **Ejecutado:** 2026-11-29T18:14:22+01:00 · commit `a9137b9` (código con cambios sin commit)
+
+**Diagnóstico previo.** E17 ya no tiene sesgo ni varianza destacables; se comprueba si el error restante depende de los datos.
+
+**Hipótesis.** Si el error restante se debe a la falta de datos, el error de validación bajará de forma sostenida al aumentar el tamaño del entrenamiento.
+
+**Cambio.** Misma configuración que E17 entrenada con el 25% del conjunto de entrenamiento.
+
+**Resultado.** 20,280 parámetros. Error train 1.52 ± 0.13 %, error dev 5.48 ± 0.14 %.
+
+- Sesgo evitable: -1.48 pp (umbral de ruido ±0.34 pp) → no significativo
+- Varianza: +3.97 pp (umbral de ruido ±0.96 pp) → **significativa**
+- El error de entrenamiento está por debajo del error Bayesiano: la red está ajustando ruido de las etiquetas (memorización), lo que es en sí un síntoma de sobreajuste.
+- Problema dominante: **varianza** (reducir la brecha train-dev).
+
+### L02 · learning_curve_50pct
+
+- **Ciclo / fase:** 4 / Diagnóstico · **padre:** E17
+- **Configuración:** `[128,128] | entrada estandarizada | DO=0.3, L2=1e-4 | adam lr=1e-3, bs=64, ép=300, ES(p=15), train=50%` · semillas [0, 1, 2, 3, 4]
+- **Campos cambiados respecto al padre:** `train.train_fraction`: 1.0 → 0.5
+- **Ejecutado:** 2026-11-29T18:15:34+01:00 · commit `a9137b9` (código con cambios sin commit)
+
+**Diagnóstico previo.** E17 ya no tiene sesgo ni varianza destacables; se comprueba si el error restante depende de los datos.
+
+**Hipótesis.** Si el error restante se debe a la falta de datos, el error de validación bajará de forma sostenida al aumentar el tamaño del entrenamiento.
+
+**Cambio.** Misma configuración que E17 entrenada con el 50% del conjunto de entrenamiento.
+
+**Resultado.** 20,280 parámetros. Error train 2.21 ± 0.35 %, error dev 4.56 ± 0.15 %.
+
+- Sesgo evitable: -0.79 pp (umbral de ruido ±0.29 pp) → no significativo
+- Varianza: +2.35 pp (umbral de ruido ±0.87 pp) → **significativa**
+- El error de entrenamiento está por debajo del error Bayesiano: la red está ajustando ruido de las etiquetas (memorización), lo que es en sí un síntoma de sobreajuste.
+- Problema dominante: **varianza** (reducir la brecha train-dev).
+
+### L03 · learning_curve_75pct
+
+- **Ciclo / fase:** 4 / Diagnóstico · **padre:** E17
+- **Configuración:** `[128,128] | entrada estandarizada | DO=0.3, L2=1e-4 | adam lr=1e-3, bs=64, ép=300, ES(p=15), train=75%` · semillas [0, 1, 2, 3, 4]
+- **Campos cambiados respecto al padre:** `train.train_fraction`: 1.0 → 0.75
+- **Ejecutado:** 2026-11-29T18:17:05+01:00 · commit `a9137b9` (código con cambios sin commit)
+
+**Diagnóstico previo.** E17 ya no tiene sesgo ni varianza destacables; se comprueba si el error restante depende de los datos.
+
+**Hipótesis.** Si el error restante se debe a la falta de datos, el error de validación bajará de forma sostenida al aumentar el tamaño del entrenamiento.
+
+**Cambio.** Misma configuración que E17 entrenada con el 75% del conjunto de entrenamiento.
+
+**Resultado.** 20,280 parámetros. Error train 2.67 ± 0.19 %, error dev 3.95 ± 0.33 %.
+
+- Sesgo evitable: -0.33 pp (umbral de ruido ±0.26 pp) → no significativo
+- Varianza: +1.28 pp (umbral de ruido ±0.81 pp) → **significativa**
+- El error de entrenamiento está por debajo del error Bayesiano: la red está ajustando ruido de las etiquetas (memorización), lo que es en sí un síntoma de sobreajuste.
+- Problema dominante: **varianza** (reducir la brecha train-dev).
+
+**Conclusión.** El error de validación de la configuración de E17 baja de forma sostenida con el tamaño del entrenamiento (5,48 % con el 25 % de los datos, 4,56 % con el 50 %, 3,95 % con el 75 % y 3,58 % con el 100 %) y no se ha aplanado. La brecha con el error de entrenamiento se cierra a la vez (de 4,0 a 0,65 pp). El error que queda se debe sobre todo a la cantidad de datos, no al modelo.
+
+**Siguiente paso.** Parar en E17: ningún cambio de arquitectura o regularización ataca ya el error restante, y la única medida que lo haría (más datos) no está disponible.
+
 ## Accesos al conjunto de test
 
 - Ninguno (el test sigue intacto).

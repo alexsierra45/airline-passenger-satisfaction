@@ -12,6 +12,6 @@ Partiendo de una regresión logística (13,6\,\% de error en validación), el pr
 \end{itemize}
 Repetir cada entrenamiento cinco veces ha permitido distinguir las mejoras reales de las diferencias debidas a la inicialización.
 
-El análisis de errores muestra que el modelo falla sobre todo con pasajeros satisfechos de perfil \enquote{atípico}, que viajan por motivos personales en clase económica. Parte del error restante depende de la inicialización, lo que sugiere que más datos de entrenamiento serían la vía más directa de mejora.
+El análisis de errores muestra que el modelo falla sobre todo con pasajeros satisfechos de perfil \enquote{atípico}, que viajan por motivos personales en clase económica. La curva de aprendizaje indica que el error restante se debe sobre todo a la cantidad de datos: el error de validación sigue bajando al aumentar el conjunto de entrenamiento, así que más datos serían la vía más directa de mejora.
 
 \pending{Resultado en test y comparación con el error de validación y con el 3\,\% de referencia.}

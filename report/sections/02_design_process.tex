@@ -34,7 +34,7 @@ Paso & Modelo de partida & Problema & Qué se prueba & Elegido \\
 2. Sesgo & E03 \code{[16]} & sesgo & más neuronas o capas, más épocas, otros optimizadores & E04 \code{[64]} \\
 3. Varianza & E05 \code{[64,64]} & varianza & \emph{dropout}, L2, AdamW, \emph{early stopping} o volver a \code{[64]} & E10 (\emph{dropout}) \\
 4. Combinación & E10 & varianza & añadir L2, AdamW o \emph{early stopping} al \emph{dropout} & E16 \\
-5. Capacidad & E16 & sesgo & red más ancha con la misma regularización & E17 \code{[128,128]} \\
+5. Capacidad & E16 & sesgo & red más ancha con la misma regularización; curva de aprendizaje para decidir si parar & E17 \code{[128,128]} \\
 \bottomrule
 \end{tabularx}
 \caption{Camino de decisiones: de qué modelo parte cada paso, qué problema tiene, qué se prueba y qué modelo se elige.}
@@ -198,7 +198,23 @@ En las curvas de E03 ambos errores siguen bajando a la par, por encima del 3\,\%
   \item E18 (3,67\,\%) no mejora a E17: más regularización ya no aporta.
 \end{itemize}
 
-\textbf{Elección.} E17. El proceso se detiene aquí. La figura~\ref{fig:tree} muestra el árbol completo de decisiones y la tabla~\ref{tab:experiments}, todos los resultados.
+\textbf{Elección.} E17.
+
+\paragraph{Por qué se para aquí.} Hay tres motivos.
+\begin{enumerate}
+  \item \textbf{Ya no hay un problema claro que atacar.} El error de entrenamiento de E17 está en el nivel de referencia (sesgo de $-0{,}07$\,pp) y su brecha con validación (+0,65\,pp) es menor que la variación entre repeticiones.
+  \item \textbf{Las dos salidas posibles ya se han comprobado.} Más regularización (E18) no mejora. Más capacidad tampoco serviría: el paso 2 mostró que, sin sesgo que reducir, una red mayor solo memoriza.
+  \item \textbf{El error restante se debe a la cantidad de datos.} Para comprobarlo, la configuración de E17 se entrenó con el 25\,\%, 50\,\% y 75\,\% del conjunto de entrenamiento (figura~\ref{fig:learning-curve}). El error de validación baja de forma sostenida (5,48 $\rightarrow$ 4,56 $\rightarrow$ 3,95 $\rightarrow$ 3,58\,\%) y no se ha aplanado, mientras la brecha con el entrenamiento se cierra. Más datos reducirían el error, pero no hay más datos disponibles.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\textwidth]{learning_curve_E17}
+  \caption{Curva de aprendizaje de la configuración de E17: error de entrenamiento y de validación según el número de ejemplos de entrenamiento (media $\pm$ desviación sobre 5 repeticiones).}
+  \label{fig:learning-curve}
+\end{figure}
+
+La figura~\ref{fig:tree} muestra el árbol completo de decisiones y la tabla~\ref{tab:experiments}, todos los resultados.
 
 \begin{figure}[htbp]
   \centering
@@ -215,7 +231,7 @@ En las curvas de E03 ambos errores siguen bajando a la par, por encima del 3\,\%
 \begin{figure}[htbp]
   \centering
   \adjustbox{max width=\textwidth, max totalheight=0.45\textheight}{\input{tables/experiment_tree}}
-  \caption{Árbol de decisiones: cada nodo es un modelo (identificador, arquitectura y error medio de validación) y cada flecha, el cambio probado a partir de él. Gris: líneas base; verde: preprocesado; azul: reducción del sesgo; naranja: reducción de la varianza. En trazo grueso, el modelo elegido.}
+  \caption{Árbol de decisiones: cada nodo es un modelo (identificador, arquitectura y error medio de validación) y cada flecha, el cambio probado a partir de él. Gris: líneas base; verde: preprocesado; azul: reducción del sesgo; naranja: reducción de la varianza; discontinuo: curva de aprendizaje. En trazo grueso, el modelo elegido.}
   \label{fig:tree}
 \end{figure}
 

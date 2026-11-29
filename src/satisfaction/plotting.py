@@ -161,16 +161,17 @@ def plot_training_size_curve(
     rows: Sequence[dict],
     title: str = "Curva de aprendizaje frente al tamaño del entrenamiento",
     bayes_error: float = config.BAYES_ERROR,
+    figsize: tuple[float, float] = (6.5, 3.8),
 ) -> plt.Figure:
     """Train/dev error as a function of the number of training examples."""
-    fig, ax = plt.subplots(figsize=(6.5, 3.8))
+    fig, ax = plt.subplots(figsize=figsize)
     for key, color, label in (("train", TRAIN_COLOR, "Entrenamiento"), ("dev", DEV_COLOR, "Validación (dev)")):
         mean = np.array([r[f"{key}_error_mean"] for r in rows]) * 100
         std = np.array([r[f"{key}_error_std"] for r in rows]) * 100
         ax.plot(sizes, mean, marker="o", markersize=6, color=color, label=label)
         ax.fill_between(sizes, mean - std, mean + std, color=color, alpha=0.18, linewidth=0)
     ax.axhline(100 * bayes_error, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2,
-               label=f"Error Bayes ({100 * bayes_error:.0f} %)")
+               label=f"Referencia ({100 * bayes_error:.0f} %)")
     ax.set_xlabel("Ejemplos de entrenamiento")
     ax.set_ylabel("Error (%)")
     ax.set_ylim(bottom=0)
