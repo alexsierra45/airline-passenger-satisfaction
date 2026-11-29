@@ -71,7 +71,7 @@ Para añadir un experimento, se añade una celda en `02_model_development.ipynb`
 
 ## Estado actual
 
-Proceso de diseño completo sobre train/dev: ciclos 0–6 (E01–E45), curva de aprendizaje (L01–L04), selección entre 7 finalistas reentrenados con 10 semillas nuevas (F01–F07) y análisis de errores en dev. El modelo final propuesto es la **configuración de E37**: `[64, 64]` ReLU, entrada estandarizada con μ y σ de train, dropout 0,3, L2 1e-4, Adam 1e-3, batch 64 y early stopping (paciencia 15, máximo 300 épocas). Tiene 6.072 parámetros y un error de dev de 3,87 ± 0,25 % con 10 semillas. Se eligió por ser el más sencillo de los finalistas estadísticamente equivalentes. El conjunto de test **no se ha utilizado**. Falta congelar el modelo final (`freeze_final_spec`) y ejecutar `notebooks/03_final_evaluation.ipynb` una única vez.
+Proceso de diseño completado sobre train/dev con 18 experimentos (E01–E18): líneas base, estandarización de entradas, capacidad y optimizadores (Adam, SGD con momentum, RMSprop), regularización (dropout, L2, AdamW, early stopping) y su combinación, además de un análisis de errores en dev. El modelo propuesto es **E17**: `[128, 128]` ReLU, entrada estandarizada con μ y σ de train, dropout 0,3, L2 1e-4, Adam 1e-3, batch 64 y early stopping (paciencia 15, máximo 300 épocas), con un error de dev de 3,58 ± 0,22 % sobre 5 repeticiones. El conjunto de test **no se ha utilizado**. Falta congelar el modelo (`freeze_final_spec`) y ejecutar `notebooks/03_final_evaluation.ipynb` una única vez.
 
 ## Memoria (Overleaf)
 

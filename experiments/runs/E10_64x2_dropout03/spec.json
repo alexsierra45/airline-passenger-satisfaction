@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "exp_id": "E10",
+    "name": "64x2_dropout03",
+    "cycle": 2,
+    "phase": "variance",
+    "parent": "E05",
+    "diagnosis": "E05 ([64,64]) memoriza: error de train muy por debajo del 3 % y varianza alta.",
+    "hypothesis": "Al no poder depender de neuronas concretas, la red debería memorizar menos.",
+    "change": "Dropout 0,3 tras cada capa oculta.",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "03733aa0c1ce96ea",
+  "changed_fields": [
+    {
+      "field": "model.dropout",
+      "from": 0.0,
+      "to": 0.3
+    }
+  ]
+}

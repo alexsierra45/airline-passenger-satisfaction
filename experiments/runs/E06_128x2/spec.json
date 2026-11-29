@@ -1,0 +1,53 @@
+{
+  "spec": {
+    "exp_id": "E06",
+    "name": "128x2",
+    "cycle": 1,
+    "phase": "bias",
+    "parent": "E05",
+    "diagnosis": "Se busca el límite de capacidad útil.",
+    "hypothesis": "Duplicando la anchura, la red debería memorizar aún más el entrenamiento.",
+    "change": "Anchura de las dos capas 64 → 128: [128,128].",
+    "model": {
+      "hidden_units": [
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "2d7638106aed23e9",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        128,
+        128
+      ]
+    }
+  ]
+}

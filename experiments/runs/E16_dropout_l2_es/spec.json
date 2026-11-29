@@ -1,0 +1,52 @@
+{
+  "spec": {
+    "exp_id": "E16",
+    "name": "dropout_l2_es",
+    "cycle": 3,
+    "phase": "variance",
+    "parent": "E14",
+    "diagnosis": "E14 (dropout + L2) es la mejor combinación de dos regularizadores.",
+    "hypothesis": "Parar en el mínimo de la pérdida de dev podría quitar la varianza que queda.",
+    "change": "Se añade early stopping (paciencia 15 épocas, máximo 300).",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "bb964110a2efb8e5",
+  "changed_fields": [
+    {
+      "field": "train.epochs",
+      "from": 100,
+      "to": 300
+    },
+    {
+      "field": "train.early_stopping_patience",
+      "from": null,
+      "to": 15
+    }
+  ]
+}

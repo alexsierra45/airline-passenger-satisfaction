@@ -1,13 +1,17 @@
 \section{Conclusiones}
 \label{sec:conclusions}
 
-\pending{Completar con el resultado en test.} Puntos establecidos en el proceso de diseño:
+\pending{Completar con el resultado en test.}
+
+Partiendo de una regresión logística (13,6\,\% de error en validación), el proceso de diagnóstico de sesgo y varianza ha llevado a una red de dos capas de 128 neuronas con un 3,58\,\% de error en validación, cerca del 3\,\% de referencia. Los pasos que más han aportado han sido:
 \begin{itemize}
-  \item El problema es en gran parte lineal (13,6\,\% de error con regresión logística), pero las interacciones entre atributos explican más de la mitad del error restante. Estandarizar las entradas con los estadísticos de entrenamiento mejora la optimización desde el primer modelo.
-  \item Con redes pequeñas, el sesgo está limitado por la capacidad y no por el algoritmo de optimización: Adam, SGD con momentum y RMSprop dan el mismo resultado, y el decaimiento del lr, ELU o la \emph{batch normalization} no ayudan.
-  \item Sin regularización, el error de validación es mínimo entre 800 y 2.000 parámetros: reducir la complejidad es una forma de regularizar. Sin embargo, una red con capacidad sobrante y \emph{dropout} generaliza significativamente mejor que la red pequeña, y la combinación de \emph{dropout}, L2 suave y \emph{early stopping} es la mejor regularización encontrada.
-  \item Desde el ciclo 4, todas las configuraciones regularizadas con capacidad suficiente quedan entre el 3,6 y el 3,9\,\% de error de validación, sin diferencias significativas. Siguiendo la regla de decisión fijada de antemano, se elige la más sencilla: \code{[64,64]} con 6.072 parámetros y 3,87 $\pm$ 0,25\,\%.
-  \item La curva de aprendizaje y el análisis de errores indican que lo que separa al modelo del 3\,\% de referencia es varianza por falta de datos. Más datos o un conjunto de redes serían las vías de mejora.
-  \item Con 2.589 ejemplos de validación, diferencias inferiores a $\sim$0,9\,pp entre entrenamientos aislados no son significativas. Entrenar cada configuración con varias semillas, y reentrenar los finalistas con semillas nuevas, ha evitado tomar decisiones basadas en ruido y ha corregido el sesgo de selección.
+  \item estandarizar las entradas, que mejora el entrenamiento desde el primer modelo;
+  \item ajustar el tamaño de la red: el sesgo dependía de la capacidad, no del optimizador, ya que SGD con momentum y RMSprop no mejoraron a Adam;
+  \item regularizar con \emph{dropout} en lugar de simplificar la red, y completarlo con una L2 suave y \emph{early stopping};
+  \item volver a ampliar la red una vez regularizada.
 \end{itemize}
-\pending{Resultado en test, comparación con el error de validación y con el error Bayesiano.}
+Repetir cada entrenamiento cinco veces ha permitido distinguir las mejoras reales de las diferencias debidas a la inicialización.
+
+El análisis de errores muestra que el modelo falla sobre todo con pasajeros satisfechos de perfil \enquote{atípico}, que viajan por motivos personales en clase económica. Parte del error restante depende de la inicialización, lo que sugiere que más datos de entrenamiento serían la vía más directa de mejora.
+
+\pending{Resultado en test y comparación con el error de validación y con el 3\,\% de referencia.}

@@ -1,0 +1,53 @@
+{
+  "spec": {
+    "exp_id": "E17",
+    "name": "128x2_regularized",
+    "cycle": 4,
+    "phase": "bias",
+    "parent": "E16",
+    "diagnosis": "E16 tiene poca varianza, pero el error de train ha vuelto a quedar algo por encima del 3 %.",
+    "hypothesis": "Con dropout, L2 y early stopping, una red más ancha debería recuperar capacidad sin volver a memorizar.",
+    "change": "Anchura de las dos capas 64 → 128: [128,128].",
+    "model": {
+      "hidden_units": [
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "cd27e36e2adb81db",
+  "changed_fields": [
+    {
+      "field": "model.hidden_units",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        128,
+        128
+      ]
+    }
+  ]
+}
