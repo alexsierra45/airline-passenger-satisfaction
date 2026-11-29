@@ -229,9 +229,10 @@ def plot_curves_comparison(
     column: str = "val_loss",
     ylabel: str = "Pérdida en validación (dev)",
     title: str = "Comparación de la convergencia",
+    figsize: tuple[float, float] = (7.5, 4.0),
 ) -> plt.Figure:
     """Mean curve (over seeds) of ``column`` for several experiments in one panel."""
-    fig, ax = plt.subplots(figsize=(7.5, 4))
+    fig, ax = plt.subplots(figsize=figsize)
     for (label, histories), color in zip(items, CATEGORICAL):
         values = _stack(histories, column)
         scale = 100 if "accuracy" in column else 1.0
@@ -245,9 +246,10 @@ def plot_curves_comparison(
 
 
 def plot_error_confidence(mean_proba: np.ndarray, t: np.ndarray, errors_per_example: np.ndarray,
-                          n_seeds: int, title: str = "Confianza de los errores en dev") -> plt.Figure:
+                          n_seeds: int, title: str = "Confianza de los errores en dev",
+                          figsize: tuple[float, float] = (7.0, 3.8)) -> plt.Figure:
     """Histogram of seed-averaged P(satisfied) for consistent vs sporadic errors."""
-    fig, ax = plt.subplots(figsize=(7, 3.8))
+    fig, ax = plt.subplots(figsize=figsize)
     bins = np.linspace(0, 1, 21)
     consistent = errors_per_example == n_seeds
     sporadic = (errors_per_example > 0) & ~consistent
@@ -265,10 +267,10 @@ def plot_error_confidence(mean_proba: np.ndarray, t: np.ndarray, errors_per_exam
     return fig
 
 
-def plot_feature_profile(profile: pd.DataFrame, title: str) -> plt.Figure:
+def plot_feature_profile(profile: pd.DataFrame, title: str, width: float = 7.0) -> plt.Figure:
     """Horizontal bars of standardised mean differences (errors vs correct)."""
     effect = profile["diferencia (σ)"][::-1]
-    fig, ax = plt.subplots(figsize=(7, 0.32 * len(effect) + 1.2))
+    fig, ax = plt.subplots(figsize=(width, 0.32 * len(effect) + 1.2))
     colors = [DEV_COLOR if v > 0 else TRAIN_COLOR for v in effect.values]
     ax.barh(range(len(effect)), effect.values, color=colors, height=0.65)
     ax.set_yticks(range(len(effect)), effect.index, fontsize=8)
@@ -284,6 +286,7 @@ def plot_complexity_curve(
     rows: Sequence[tuple[str, dict]],
     title: str = "Error frente a complejidad del modelo",
     bayes_error: float = config.BAYES_ERROR,
+    figsize: tuple[float, float] = (8.0, 4.4),
 ) -> plt.Figure:
     """Train/dev error vs number of parameters (lecture 2.1: bias-variance vs complexity).
 
@@ -292,7 +295,7 @@ def plot_complexity_curve(
     """
     rows = sorted(rows, key=lambda r: r[1]["n_params"])
     n = np.array([s["n_params"] for _, s in rows])
-    fig, ax = plt.subplots(figsize=(8, 4.4))
+    fig, ax = plt.subplots(figsize=figsize)
     for key, color, label in (("train", TRAIN_COLOR, "Entrenamiento"), ("dev", DEV_COLOR, "Validación (dev)")):
         mean = np.array([s[f"{key}_error_mean"] for _, s in rows]) * 100
         std = np.array([s[f"{key}_error_std"] for _, s in rows]) * 100
@@ -303,11 +306,73 @@ def plot_complexity_curve(
         ax.annotate(lbl, (x, y), xytext=(0, 8), textcoords="offset points", ha="center",
                     fontsize=7, color=TEXT_SECONDARY)
     ax.axhline(100 * bayes_error, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2,
-               label=f"Error Bayes ({100 * bayes_error:.0f} %)")
+               label=f"Referencia ({100 * bayes_error:.0f} %)")
     ax.set_xscale("log")
+    ax.margins(y=0.12)
     ax.set_xlabel("Número de parámetros (escala logarítmica)")
     ax.set_ylabel("Error (%)")
     ax.set_title(title)
     ax.legend()
+    fig.tight_layout()
+    return fig
+
+
+def plot_train_dev_bars(
+    rows: Sequence[tuple[str, dict]],
+    title: str,
+    bayes_error: float = config.BAYES_ERROR,
+    figsize: tuple[float, float] = (7.0, 3.6),
+) -> plt.Figure:
+    """Grouped bars: train error (blue) vs dev error (orange) per model, with the Bayes line.
+
+    The gap between the dashed line and the blue bar is the avoidable bias; the gap
+    between the blue and orange bars is the variance.
+    """
+    labels = [label for label, _ in rows]
+    tr = np.array([s["train_error_mean"] for _, s in rows]) * 100
+    tr_sd = np.array([s["train_error_std"] for _, s in rows]) * 100
+    dv = np.array([s["dev_error_mean"] for _, s in rows]) * 100
+    dv_sd = np.array([s["dev_error_std"] for _, s in rows]) * 100
+    x = np.arange(len(rows))
+    w = 0.38
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.bar(x - w / 2, tr, w, yerr=tr_sd, color=TRAIN_COLOR, label="Entrenamiento",
+           error_kw={"elinewidth": 1, "ecolor": TEXT_SECONDARY}, edgecolor="white", linewidth=1.5)
+    ax.bar(x + w / 2, dv, w, yerr=dv_sd, color=DEV_COLOR, label="Validación (dev)",
+           error_kw={"elinewidth": 1, "ecolor": TEXT_SECONDARY}, edgecolor="white", linewidth=1.5)
+    for xi, d, sd in zip(x, dv, dv_sd):
+        ax.annotate(f"{d:.2f}".replace(".", ","), (xi + w / 2, d + sd), xytext=(0, 3),
+                    textcoords="offset points", ha="center", fontsize=8, color=TEXT_SECONDARY)
+    ax.axhline(100 * bayes_error, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2,
+               label=f"Referencia ({100 * bayes_error:.0f} %)")
+    ax.set_xticks(x, labels, fontsize=8)
+    ax.set_ylabel("Error (%)")
+    ax.set_ylim(0, max(dv + dv_sd) * 1.38)
+    ax.grid(axis="x", visible=False)
+    ax.set_title(title)
+    ax.legend(fontsize=7.5, loc="upper left", ncol=3, columnspacing=1.0, handlelength=1.6)
+    fig.tight_layout()
+    return fig
+
+
+def plot_error_curves(
+    histories: Sequence[pd.DataFrame],
+    title: str,
+    bayes_error: float = config.BAYES_ERROR,
+    figsize: tuple[float, float] = (5.0, 3.4),
+) -> plt.Figure:
+    """Train vs dev error per epoch (mean ± std over repetitions), compact single panel."""
+    fig, ax = plt.subplots(figsize=figsize)
+    train_err = 1.0 - _stack(histories, "binary_accuracy")
+    dev_err = 1.0 - _stack(histories, "val_binary_accuracy")
+    _band(ax, train_err, TRAIN_COLOR, "Entrenamiento", scale=100)
+    _band(ax, dev_err, DEV_COLOR, "Validación (dev)", scale=100)
+    ax.axhline(100 * bayes_error, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2, label="Referencia (3 %)")
+    final_dev = np.nanmean([h["val_binary_accuracy"].iloc[-1] for h in histories])
+    ax.set_ylim(0, max(6.0, 2.2 * 100 * (1 - final_dev)))
+    ax.set_xlabel("Época")
+    ax.set_ylabel("Error (%)")
+    ax.set_title(title)
+    ax.legend(fontsize=8, loc="upper right")
     fig.tight_layout()
     return fig

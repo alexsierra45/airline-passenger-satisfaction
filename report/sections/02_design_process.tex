@@ -3,98 +3,248 @@
 
 \subsection{Metodología}
 
-El diseño sigue el proceso iterativo habitual en la construcción de redes profundas~\cite{ng_mlyearning}. Tras entrenar cada modelo se comparan tres errores: el error Bayesiano de referencia (3\,\%), el de entrenamiento y el de validación. La diferencia entre los dos primeros es el \textbf{sesgo evitable}, y la diferencia entre los dos últimos, la \textbf{varianza}:
+\paragraph{Notación.} Las arquitecturas se escriben como la lista de neuronas de sus capas ocultas: \code{[16]} es una red con una capa oculta de 16 neuronas, y \code{[64,64]}, una red con dos capas ocultas de 64 neuronas cada una. Todas terminan en una neurona sigmoide. Salvo que se indique otra cosa, usan activación ReLU con inicialización He, Adam~\cite{kingma2015adam} con tasa de aprendizaje $10^{-3}$, \emph{batch} de 64 y 100 épocas. Cada experimento tiene un identificador (E01, E02\ldots).
+
+\paragraph{Diagnóstico.} El proceso sigue el ciclo habitual de diagnóstico de sesgo y varianza~\cite{ng_mlyearning}. Para cada modelo se comparan el error de entrenamiento y el de validación con el error de referencia del 3\,\%:
 \begin{align*}
 \text{sesgo} &= E_{\text{train}} - 3\,\%, &
 \text{varianza} &= E_{\text{dev}} - E_{\text{train}}.
 \end{align*}
-Si domina el sesgo, se da más capacidad a la red o se mejora el entrenamiento. Si domina la varianza, se regulariza o se simplifica la red. Se cambia una sola cosa en cada experimento para poder atribuirle el efecto.
+En las gráficas de barras, la distancia entre la línea discontinua (3\,\%) y la barra azul (entrenamiento) es el sesgo, y la distancia entre la barra azul y la naranja (validación), la varianza.
 
-Cada red se entrena 5 veces con distinta inicialización y se informa la media $\pm$ la desviación típica. Con 2.589 ejemplos de validación, cada error vale 0,04 puntos porcentuales (pp), y entre repeticiones de una misma red hay diferencias de 0,2--0,4\,pp. Por eso solo se considera que un cambio mejora el modelo cuando la diferencia supera claramente esa variación.
+\paragraph{Elección del modelo en cada paso.} Cada paso parte del mejor modelo obtenido hasta ese momento (el \emph{modelo de partida}) y diagnostica cuál es su problema principal. Después prueba varias modificaciones, una en cada experimento, y se queda con la que mejor resuelve ese problema:
+\begin{itemize}
+  \item si el problema es el \textbf{sesgo}, la que más baja el error de entrenamiento sin empeorar el de validación;
+  \item si el problema es la \textbf{varianza}, la que más baja el error de validación.
+\end{itemize}
+El modelo elegido es el de partida del paso siguiente. La tabla~\ref{tab:path} resume este camino.
 
-Salvo que se indique otra cosa, todas las redes usan activación ReLU con inicialización He, una neurona sigmoide de salida, Adam~\cite{kingma2015adam} con tasa de aprendizaje $10^{-3}$, \emph{batch} de 64 y 100 épocas. El conjunto de validación se usa para comparar modelos y decidir el siguiente paso. El de test no se usa hasta evaluar el modelo final (sección~\ref{sec:final}). La tabla~\ref{tab:experiments} resume los 18 experimentos y la figura~\ref{fig:tree} muestra cómo se encadenan.
+\paragraph{Repeticiones.} Cada red se entrena 5 veces con distinta inicialización y se da la media $\pm$ la desviación típica. Con 2.589 ejemplos de validación, entre repeticiones de una misma red hay diferencias de 0,2--0,4 puntos porcentuales (pp). Por eso solo se considera que un cambio mejora el modelo cuando la diferencia supera claramente esa variación.
 
-\input{tables/experiments_summary}
+\paragraph{Curvas por época.} Las curvas de error por época muestran la media de las 5 repeticiones. Con \emph{dropout}, el error de entrenamiento de estas curvas se mide con parte de las neuronas apagadas y por eso queda por encima del de validación. El de las tablas y las barras se mide al final, con la red completa.
 
-\subsection{Líneas base}
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lllYl@{}}
+\toprule
+Paso & Modelo de partida & Problema & Qué se prueba & Elegido \\
+\midrule
+1. Líneas base & --- & --- & modelo lineal, \code{[16]}, estandarizar la entrada & E03 \code{[16]} \\
+2. Sesgo & E03 \code{[16]} & sesgo & más neuronas o capas, más épocas, otros optimizadores & E04 \code{[64]} \\
+3. Varianza & E05 \code{[64,64]} & varianza & \emph{dropout}, L2, AdamW, \emph{early stopping} o volver a \code{[64]} & E10 (\emph{dropout}) \\
+4. Combinación & E10 & varianza & añadir L2, AdamW o \emph{early stopping} al \emph{dropout} & E16 \\
+5. Capacidad & E16 & sesgo & red más ancha con la misma regularización & E17 \code{[128,128]} \\
+\bottomrule
+\end{tabularx}
+\caption{Camino de decisiones: de qué modelo parte cada paso, qué problema tiene, qué se prueba y qué modelo se elige.}
+\label{tab:path}
+\end{table}
+
+\FloatBarrier
+\subsection{Paso 1: líneas base}
 \label{sec:baselines}
 
-Para saber cuánto del problema es lineal, el primer modelo (E01) es una red sin capas ocultas, equivalente a una regresión logística. Su error es del 12,6\,\% en entrenamiento y del 13,6\,\% en validación: muy lejos del 3\,\%, pero también muy por debajo del 43,9\,\% que daría predecir siempre la clase mayoritaria. Añadir una capa oculta de 16 neuronas (E02) baja el error de validación al 5,8\,\%, así que las interacciones entre atributos explican más de la mitad de lo que el modelo lineal no captaba.
+\textbf{Qué se prueba.} Para saber cuánto del problema es lineal, el primer modelo (E01) es una red sin capas ocultas, equivalente a una regresión logística. El segundo (E02) añade una capa oculta de 16 neuronas, \code{[16]}. Por último, el escalado min-max deja los atributos en $[0,1]$, pero no centrados (sus medias van de 0,1 a 0,9), y con entradas siempre positivas el descenso por gradiente suele avanzar en zigzag. Por eso E03 repite \code{[16]} con las entradas estandarizadas, usando la media y la desviación del conjunto de entrenamiento.
 
-Antes de seguir se revisó la escala de las entradas. El escalado min-max deja todos los atributos en $[0,1]$, pero no centrados: sus medias van de 0,1 a 0,9. Con entradas siempre positivas, el descenso por gradiente suele avanzar en zigzag. Por eso se probó a estandarizarlas con la media y la desviación del conjunto de entrenamiento (E03). El error de entrenamiento bajó de forma clara (5,36 $\rightarrow$ 4,77\,\%) y el de validación pasó del 5,76 al 5,49\,\%. A partir de aquí todas las redes usan la entrada estandarizada.
-
-\subsection{Reducción del sesgo}
-
-E03 seguía teniendo un sesgo de casi 2\,pp. Se probaron dos tipos de cambio: dar más capacidad a la red y entrenarla de otra manera.
-
-\paragraph{Capacidad.} Pasar a 64 neuronas (E04) bajó el error de entrenamiento al 3,27\,\%, ya cerca de la referencia, y el de validación al 4,90\,\%. Para ver dónde está el límite se probaron también redes más grandes: con dos capas de 64 (E05) el error de entrenamiento cae al 1,1\,\% y con dos de 128 (E06), al 0,2\,\%. Ambas memorizan el conjunto de entrenamiento y generalizan peor (6,2 y 5,8\,\% en validación). La figura~\ref{fig:complexity} resume este comportamiento: el error de entrenamiento baja siempre con el tamaño de la red, pero el de validación tiene su mínimo en torno a \code{[64]}, unos 2.000 parámetros.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.8\textwidth]{complexity_curve}
-  \caption{Error de entrenamiento y de validación frente al número de parámetros, en redes sin regularizar (media $\pm$ desviación sobre 5 repeticiones).}
-  \label{fig:complexity}
-\end{figure}
-
-\paragraph{Entrenamiento.} Sobre la red \code{[64]} se comprobó si el problema era el entrenamiento y no la capacidad. Con 200 épocas (E07) el error de entrenamiento baja al 2,7\,\%, pero el de validación no mejora. Cambiar Adam por SGD con momentum (E08) o por RMSprop (E09) no consigue un error de entrenamiento menor (figura~\ref{fig:optimizers}), y SGD da además resultados más irregulares entre repeticiones. Conclusión: lo que limita a la red es su tamaño, no el optimizador, y Adam se mantiene.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.75\textwidth]{optimizers_train_loss}
-  \caption{Pérdida de entrenamiento de la red \code{[64]} con tres optimizadores (media sobre 5 repeticiones).}
-  \label{fig:optimizers}
-\end{figure}
-
-\subsection{Reducción de la varianza}
-
-La red \code{[64,64]} (E05) tiene capacidad de sobra, pero su varianza es de 5\,pp. Había dos opciones: volver a una red más simple, como \code{[64]}, o mantener \code{[64,64]} y regularizarla. Se probaron por separado cuatro regularizadores (figura~\ref{fig:regularization}):
+\textbf{Qué se observa} (figura~\ref{fig:baselines}):
 \begin{itemize}
-  \item \textbf{\emph{dropout}} 0,3~\cite{srivastava2014dropout} (E10): apaga al azar el 30\,\% de las neuronas en cada paso de entrenamiento;
+  \item El modelo lineal se queda en un 13,6\,\% de error de validación. Es mucho mejor que predecir siempre la clase mayoritaria (43,9\,\%), pero está lejos del 3\,\%.
+  \item La capa oculta baja el error al 5,8\,\%: las interacciones entre atributos explican más de la mitad de lo que el modelo lineal no captaba.
+  \item La estandarización baja de forma clara el error de entrenamiento (5,36 $\rightarrow$ 4,77\,\%) y deja el de validación en el 5,49\,\%.
+\end{itemize}
+En las curvas de E03 ambos errores siguen bajando a la par, por encima del 3\,\%: la red aprende sin memorizar, pero le falta capacidad.
+
+\textbf{Elección.} E03. La entrada estandarizada se mantiene en el resto de experimentos. Su problema principal es el \textbf{sesgo}: casi 2\,pp de error de entrenamiento por encima de la referencia.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{bars_baselines}
+  \end{subfigure}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{err_curves_E03}
+  \end{subfigure}
+  \caption{Líneas base. Izquierda: error de entrenamiento y de validación de cada modelo. Derecha: evolución por época de E03.}
+  \label{fig:baselines}
+\end{figure}
+
+\FloatBarrier
+\subsection{Paso 2: reducción del sesgo}
+
+\textbf{Qué se prueba.} Partiendo de E03 (\code{[16]}), se prueban los dos tipos de cambio que reducen el sesgo: dar más capacidad a la red o entrenarla mejor.
+\begin{itemize}
+  \item \textbf{Capacidad:} una capa de 64 neuronas (E04, \code{[64]}). Para ver hasta dónde merece la pena crecer, también una segunda capa de 64 (E05, \code{[64,64]}) y dos capas de 128 (E06, \code{[128,128]}).
+  \item \textbf{Entrenamiento}, sobre \code{[64]}: el doble de épocas (E07) y otros dos optimizadores en lugar de Adam, SGD con momentum (E08) y RMSprop (E09).
+\end{itemize}
+
+\textbf{Qué se observa} (figuras~\ref{fig:bias-bars}--\ref{fig:bias-complexity}):
+\begin{itemize}
+  \item \code{[64]} baja el error de entrenamiento al 3,27\,\%, ya cerca de la referencia, y el de validación al 4,90\,\%.
+  \item Las redes mayores van demasiado lejos: \code{[64,64]} baja el error de entrenamiento al 1,1\,\% y \code{[128,128]} al 0,2\,\%, pero su error de validación empeora (6,2 y 5,8\,\%). Las curvas de E05 lo muestran con claridad: el error de validación deja de bajar hacia la época 20 y luego sube, mientras el de entrenamiento sigue cayendo. La red memoriza el conjunto de entrenamiento.
+  \item La curva de error frente a tamaño resume el compromiso: el error de entrenamiento baja siempre, pero el de validación tiene su mínimo en \code{[64]}, unos 2.000 parámetros.
+  \item Ni las 200 épocas ni los otros optimizadores mejoran a Adam: el sesgo dependía del tamaño de la red, no del entrenamiento.
+\end{itemize}
+
+\textbf{Elección.} E04 (\code{[64]}), que reduce el sesgo sin empeorar la validación. Las redes mayores no se descartan del todo: tienen el problema contrario, \textbf{varianza}, y se usan en el paso siguiente.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{bars_bias}
+  \caption{Reducción del sesgo: error de entrenamiento y de validación al aumentar la capacidad (E04--E06) o cambiar el entrenamiento de \code{[64]} (E07--E09).}
+  \label{fig:bias-bars}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{err_curves_E04}
+  \end{subfigure}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{err_curves_E05}
+  \end{subfigure}
+  \caption{Evolución por época de \code{[64]} (izquierda) y \code{[64,64]} (derecha). En \code{[64,64]}, el error de validación sube mientras el de entrenamiento sigue bajando.}
+  \label{fig:bias-curves}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{complexity_curve}
+  \end{subfigure}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{optimizers_train_loss}
+  \end{subfigure}
+  \caption{Izquierda: error de entrenamiento y de validación frente al número de parámetros, en redes sin regularizar. Derecha: pérdida de entrenamiento de \code{[64]} con tres optimizadores.}
+  \label{fig:bias-complexity}
+\end{figure}
+
+\FloatBarrier
+\subsection{Paso 3: reducción de la varianza}
+
+\textbf{Por qué se parte de \code{[64,64]}.} Para estudiar cómo se reduce la varianza hace falta un modelo que la tenga. \code{[64,64]} (E05) es el más claro: aprende el conjunto de entrenamiento casi por completo (1,1\,\% de error) pero generaliza mal (6,2\,\%). La pregunta de este paso es qué funciona mejor: volver a una red más simple, como \code{[64]} (E04, ya medida), o mantener \code{[64,64]} y regularizarla.
+
+\textbf{Qué se prueba.} Sobre \code{[64,64]}, cuatro técnicas de regularización por separado:
+\begin{itemize}
+  \item \textbf{\emph{dropout}} 0,3~\cite{srivastava2014dropout} (E10): apaga al azar el 30\,\% de las neuronas en cada paso del entrenamiento;
   \item \textbf{L2} con $\lambda = 10^{-3}$ (E11): penaliza los pesos grandes;
-  \item \textbf{AdamW} con \emph{weight decay} 0,1 (E12): encoge los pesos en cada paso, de forma independiente del gradiente;
+  \item \textbf{AdamW} con \emph{weight decay} 0,1 (E12): reduce los pesos en cada paso, de forma independiente del gradiente;
   \item \textbf{\emph{early stopping}} (E13): detiene el entrenamiento cuando la pérdida de validación deja de mejorar durante 15 épocas.
 \end{itemize}
-El \emph{dropout} es el que mejor funciona: baja el error de validación del 6,23 al 4,06\,\% y mejora claramente a la red simple \code{[64]} (4,90\,\%). La L2 y AdamW quedan en torno al 4,6\,\%, porque recortan la varianza a costa de sesgo. El \emph{early stopping} detiene la red hacia la época 21, antes de que haya aprendido lo suficiente (5,02\,\%). En este problema, por tanto, conviene más una red grande regularizada con \emph{dropout} que una red pequeña.
+
+\textbf{Qué se observa} (figuras~\ref{fig:variance-bars} y~\ref{fig:variance-curves}):
+\begin{itemize}
+  \item El \emph{dropout} baja el error de validación del 6,23 al 4,06\,\%, y su error de entrenamiento vuelve a estar cerca del 3\,\%. Es también claramente mejor que la red simple \code{[64]} (4,90\,\%).
+  \item La L2 y AdamW quedan en torno al 4,6\,\%: reducen la varianza, pero la L2 lo hace a costa de sesgo.
+  \item El \emph{early stopping} para hacia la época 21, demasiado pronto, y se queda en el 5,02\,\%.
+  \item Las curvas de E10 ya no muestran la subida del error de validación que tenía E05.
+\end{itemize}
+
+\textbf{Elección.} E10 (\code{[64,64]} con \emph{dropout}). En este problema es mejor una red grande regularizada que una red pequeña. Todavía queda algo de varianza (unos 0,9\,pp).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{regularization_vs_simpler}
-  \caption{Error de entrenamiento (azul) y de validación (naranja) de \code{[64,64]} con cada regularizador, frente a la red más simple \code{[64]}. La distancia de la línea discontinua (3\,\%) al punto azul es el sesgo; la longitud del conector gris, la varianza.}
-  \label{fig:regularization}
+  \includegraphics[width=0.9\textwidth]{bars_variance}
+  \caption{Reducción de la varianza de \code{[64,64]} (E05): red más simple (E04) frente a cuatro regularizadores (E10--E13).}
+  \label{fig:variance-bars}
 \end{figure}
 
-\subsection{Combinación de regularizadores}
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{err_curves_E10}
+  \end{subfigure}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{err_curves_E13}
+  \end{subfigure}
+  \caption{Evolución por época de \code{[64,64]} con \emph{dropout} (izquierda) y con \emph{early stopping} (derecha), que se detiene pronto. Con \emph{dropout}, el error de entrenamiento de la curva se mide con neuronas apagadas y queda por encima del de validación.}
+  \label{fig:variance-curves}
+\end{figure}
 
-Partiendo del \emph{dropout} se añadieron, de uno en uno, los otros regularizadores, por si sus efectos se sumaban. Una L2 más suave ($10^{-4}$, E14) baja el error de validación al 3,89\,\%, con la menor variación entre repeticiones hasta ese momento. AdamW en lugar de la L2 (E15) no la mejora. Sobre E14, el \emph{early stopping} (E16) sí ayuda ahora: el \emph{dropout} retrasa la memorización, el entrenamiento se detiene hacia la época 94 y el error de validación baja al 3,73\,\%. A cambio, el error de entrenamiento vuelve a quedar algo por encima del 3\,\% (3,41\,\%): la regularización ha devuelto un poco de sesgo.
+\FloatBarrier
+\subsection{Paso 4: combinación de regularizadores}
 
-\subsection{Más capacidad con la regularización}
+\textbf{Qué se prueba.} Partiendo de E10, se añade de uno en uno otro regularizador para ver si los efectos se suman: una L2 más suave, con $\lambda = 10^{-4}$ (E14), o AdamW en lugar de Adam (E15). Sobre la mejor de las dos combinaciones se añade además \emph{early stopping} (E16).
 
-Con el sesgo de nuevo como problema principal, se volvió a la red más ancha, \code{[128,128]}, pero esta vez con el \emph{dropout}, la L2 y el \emph{early stopping} de E16 (E17). El error de entrenamiento baja al 2,93\,\% y el de validación al \textbf{3,58 $\pm$ 0,22\,\%}, el mejor de todo el proceso. Ni el sesgo ni la varianza destacan ya sobre la variación entre repeticiones. Subir el \emph{dropout} a 0,4 (E18) no mejora el resultado (3,67\,\%), así que el proceso se detiene en E17.
+\textbf{Qué se observa} (figura~\ref{fig:combination}):
+\begin{itemize}
+  \item La L2 suave baja el error de validación al 3,89\,\%, con muy poca variación entre repeticiones. AdamW (3,95\,\%) no la mejora.
+  \item Con el \emph{dropout} la red tarda más en memorizar, así que el \emph{early stopping} ya no corta el aprendizaje antes de tiempo: se detiene hacia la época 94 y deja el error de validación en el 3,73\,\%.
+  \item A cambio, el error de entrenamiento sube al 3,41\,\%: tanta regularización ha devuelto un poco de sesgo.
+\end{itemize}
+
+\textbf{Elección.} E16: \code{[64,64]} con \emph{dropout}, L2 y \emph{early stopping}. Su problema principal vuelve a ser el \textbf{sesgo}.
 
 \begin{figure}[htbp]
   \centering
-  \adjustbox{max width=\textwidth, max totalheight=0.5\textheight}{\input{tables/experiment_tree}}
-  \caption{Árbol de decisiones del proceso: cada nodo es un modelo (identificador, arquitectura y error medio de validación) y cada flecha, el cambio probado a partir de él. Gris: líneas base; verde: preprocesado; azul: reducción del sesgo; naranja: reducción de la varianza. En trazo grueso, el modelo elegido.}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{bars_combination}
+  \end{subfigure}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{err_curves_E16}
+  \end{subfigure}
+  \caption{Combinación de regularizadores. Izquierda: errores de cada combinación. Derecha: evolución por época de E16; cada repetición se detiene en una época distinta.}
+  \label{fig:combination}
+\end{figure}
+
+\FloatBarrier
+\subsection{Paso 5: más capacidad con la regularización}
+
+\textbf{Qué se prueba.} Para reducir el sesgo que ha devuelto la regularización, se vuelve a dar capacidad a la red, ahora sin riesgo de que memorice. E17 usa \code{[128,128]} con el mismo \emph{dropout}, L2 y \emph{early stopping} que E16. Como comprobación, E18 sube el \emph{dropout} a 0,4.
+
+\textbf{Qué se observa} (figura~\ref{fig:final-step}):
+\begin{itemize}
+  \item E17 baja el error de entrenamiento al 2,93\,\% y el de validación al \textbf{3,58 $\pm$ 0,22\,\%}, el mejor de todo el proceso. Ni el sesgo ni la varianza destacan ya sobre la variación entre repeticiones.
+  \item E18 (3,67\,\%) no mejora a E17: más regularización ya no aporta.
+\end{itemize}
+
+\textbf{Elección.} E17. El proceso se detiene aquí. La figura~\ref{fig:tree} muestra el árbol completo de decisiones y la tabla~\ref{tab:experiments}, todos los resultados.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{bars_final}
+  \end{subfigure}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{err_curves_E17}
+  \end{subfigure}
+  \caption{Más capacidad con regularización. Izquierda: E16 frente a la red más ancha (E17) y a la misma red con más \emph{dropout} (E18). Derecha: evolución por época de E17.}
+  \label{fig:final-step}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustbox{max width=\textwidth, max totalheight=0.45\textheight}{\input{tables/experiment_tree}}
+  \caption{Árbol de decisiones: cada nodo es un modelo (identificador, arquitectura y error medio de validación) y cada flecha, el cambio probado a partir de él. Gris: líneas base; verde: preprocesado; azul: reducción del sesgo; naranja: reducción de la varianza. En trazo grueso, el modelo elegido.}
   \label{fig:tree}
 \end{figure}
 
+\input{tables/experiments_summary}
+
+\FloatBarrier
 \subsection{Análisis de errores}
 
 Para entender qué falla todavía, se revisaron los ejemplos de validación que E17 clasifica mal (figura~\ref{fig:errors}).
 \begin{itemize}
-  \item El 2,6\,\% se falla en las 5 repeticiones y otro 2,6\,\% solo en algunas, lo que indica que estos últimos dependen de la inicialización.
+  \item El 2,6\,\% se falla en las 5 repeticiones y otro 2,6\,\% solo en algunas: estos últimos dependen de la inicialización.
   \item Solo un 0,5\,\% se falla siempre y con mucha confianza, así que hay pocos casos que parezcan errores de etiqueta.
-  \item Los falsos negativos (43) casi duplican a los falsos positivos (23). Son sobre todo pasajeros satisfechos que viajan por motivos personales en clase \emph{Eco} y que valoran alto el wifi a bordo y el embarque online: la red ha aprendido que ese perfil suele estar insatisfecho y falla con la minoría que no lo está.
+  \item Los falsos negativos (43) casi duplican a los falsos positivos (23). Son sobre todo pasajeros satisfechos que viajan por motivos personales en clase \emph{Eco} y valoran alto el wifi a bordo y el embarque online: la red ha aprendido que ese perfil suele estar insatisfecho y falla con la minoría que no lo está.
   \item Los falsos positivos son viajeros de negocios que no quedaron satisfechos pese a dar valoraciones aceptables.
 \end{itemize}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.7\textwidth]{error_confidence_E17}
-  \caption{Probabilidad media de \enquote{satisfecho} que da E17 a los ejemplos de validación que clasifica mal: errores de las 5 repeticiones (consistentes) y de solo algunas (esporádicos).}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{error_confidence_E17}
+  \end{subfigure}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{error_profile_E17}
+  \end{subfigure}
+  \caption{Errores de E17 en validación. Izquierda: probabilidad media de \enquote{satisfecho} en los errores de las 5 repeticiones (consistentes) y de solo algunas (esporádicos). Derecha: atributos que más distinguen los errores consistentes de los aciertos.}
   \label{fig:errors}
 \end{figure}
 
+\FloatBarrier
 \subsection{Modelo elegido}
 
 El modelo final es \textbf{E17}:
@@ -102,7 +252,7 @@ El modelo final es \textbf{E17}:
   \item dos capas ocultas de 128 neuronas ReLU con inicialización He;
   \item entrada estandarizada con la media y la desviación del conjunto de entrenamiento;
   \item \emph{dropout} 0,3 y L2 $10^{-4}$;
-  \item Adam (tasa de aprendizaje $10^{-3}$) con \emph{batch} de 64;
+  \item Adam con tasa de aprendizaje $10^{-3}$ y \emph{batch} de 64;
   \item \emph{early stopping} sobre la pérdida de validación (paciencia 15, máximo 300 épocas).
 \end{itemize}
 Su error de validación es del 3,58 $\pm$ 0,22\,\%.
