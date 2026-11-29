@@ -356,24 +356,53 @@ def plot_train_dev_bars(
     return fig
 
 
+def _smoothed_band(ax, values: np.ndarray, color: str, label: str, window: int, min_runs: int) -> None:
+    """Mean ± std over runs, only where >= min_runs are still training, with a centred moving average."""
+    active = np.sum(~np.isnan(values), axis=0)
+    keep = active >= min(min_runs, values.shape[0])
+    values = values[:, keep]
+    epochs = np.arange(1, values.shape[1] + 1)
+    mean = np.nanmean(values, axis=0)
+    std = np.nanstd(values, axis=0)
+    if window > 1:
+        kernel = np.ones(window) / window
+        pad = window // 2
+        smooth = lambda v: np.convolve(np.pad(v, pad, mode="edge"), kernel, mode="valid")  # noqa: E731
+        mean, std = smooth(mean), smooth(std)
+    ax.plot(epochs, 100 * mean, color=color, label=label)
+    if values.shape[0] > 1:
+        ax.fill_between(epochs, 100 * (mean - std), 100 * (mean + std), color=color, alpha=0.18, linewidth=0)
+
+
 def plot_error_curves(
     histories: Sequence[pd.DataFrame],
     title: str,
     bayes_error: float = config.BAYES_ERROR,
     figsize: tuple[float, float] = (5.0, 3.4),
+    smooth_window: int = 5,
+    min_runs: int = 3,
 ) -> plt.Figure:
-    """Train vs dev error per epoch (mean ± std over repetitions), compact single panel."""
+    """Train vs dev error per epoch (mean ± std over repetitions), compact single panel.
+
+    With early stopping the repetitions stop at different epochs: the curves are drawn only
+    while at least ``min_runs`` repetitions are still training, the median stopping epoch is
+    marked, and a centred moving average of ``smooth_window`` epochs is applied.
+    """
     fig, ax = plt.subplots(figsize=figsize)
     train_err = 1.0 - _stack(histories, "binary_accuracy")
     dev_err = 1.0 - _stack(histories, "val_binary_accuracy")
-    _band(ax, train_err, TRAIN_COLOR, "Entrenamiento", scale=100)
-    _band(ax, dev_err, DEV_COLOR, "Validación (dev)", scale=100)
+    _smoothed_band(ax, train_err, TRAIN_COLOR, "Entrenamiento", smooth_window, min_runs)
+    _smoothed_band(ax, dev_err, DEV_COLOR, "Validación (dev)", smooth_window, min_runs)
     ax.axhline(100 * bayes_error, color=REFERENCE_COLOR, linestyle="--", linewidth=1.2, label="Referencia (3 %)")
+    lengths = [len(h) for h in histories]
+    if len(set(lengths)) > 1:  # early stopping: runs of different length
+        ax.axvline(float(np.median(lengths)), color=TEXT_SECONDARY, linestyle=":", linewidth=1.2,
+                   label="Parada (mediana)")
     final_dev = np.nanmean([h["val_binary_accuracy"].iloc[-1] for h in histories])
     ax.set_ylim(0, max(6.0, 2.2 * 100 * (1 - final_dev)))
     ax.set_xlabel("Época")
     ax.set_ylabel("Error (%)")
     ax.set_title(title)
-    ax.legend(fontsize=8, loc="upper right")
+    ax.legend(fontsize=8, loc="upper right", frameon=True, facecolor="white", edgecolor="none", framealpha=0.95)
     fig.tight_layout()
     return fig

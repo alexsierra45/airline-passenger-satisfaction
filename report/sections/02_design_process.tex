@@ -21,7 +21,7 @@ El modelo elegido es el de partida del paso siguiente. La tabla~\ref{tab:path} r
 
 \paragraph{Repeticiones.} Cada red se entrena 5 veces con distinta inicialización y se da la media $\pm$ la desviación típica. Con 2.589 ejemplos de validación, entre repeticiones de una misma red hay diferencias de 0,2--0,4 puntos porcentuales (pp). Por eso solo se considera que un cambio mejora el modelo cuando la diferencia supera claramente esa variación.
 
-\paragraph{Curvas por época.} Las curvas de error por época muestran la media de las 5 repeticiones. Con \emph{dropout}, el error de entrenamiento de estas curvas se mide con parte de las neuronas apagadas y por eso queda por encima del de validación. El de las tablas y las barras se mide al final, con la red completa.
+\paragraph{Curvas por época.} Las curvas de error por época muestran la media de las 5 repeticiones, suavizada con una media móvil de 5 épocas. Con \emph{early stopping}, cada repetición se detiene en una época distinta: las curvas se dibujan mientras siguen entrenando al menos 3 de las 5, y una línea punteada marca la época mediana de parada. Con \emph{dropout}, el error de entrenamiento de estas curvas se mide con parte de las neuronas apagadas y por eso queda por encima del de validación. El de las tablas y las barras se mide al final, con la red completa.
 
 \begin{table}[htbp]
 \centering
