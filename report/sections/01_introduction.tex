@@ -1,0 +1,70 @@
+\section{Introducción}
+\label{sec:introduction}
+
+\subsection{Problema}
+
+El objetivo de la práctica es construir, siguiendo un proceso justificado paso a paso, una red de neuronas profunda que prediga si un pasajero queda satisfecho con su vuelo. Es un problema de \textbf{clasificación binaria}: la variable \code{satisfaction} vale 1 si el pasajero está satisfecho (\emph{satisfied}) y 0 en caso contrario (\emph{neutral or dissatisfied}). Por ello la red tiene una única neurona de salida con activación sigmoide, se entrena minimizando la entropía cruzada binaria (\emph{binary cross-entropy}) y se evalúa con el acierto binario (\emph{binary accuracy}).
+
+Como referencia se toma un \textbf{error Bayesiano del 3\,\%}: el error que cometen los modelos actuales de predicción de la satisfacción de clientes de aerolíneas. El acierto máximo esperable es, por tanto, del 97\,\%, y es frente a ese nivel como se miden el sesgo y la varianza a lo largo del proceso de diseño (sección~\ref{sec:design}).
+
+\subsection{Conjunto de datos}
+
+Los datos proceden del conjunto \emph{Airline Passenger Satisfaction} publicado en Kaggle~\cite{kaggle_airline}, una encuesta de satisfacción de pasajeros. El fichero en bruto (\code{SatisfactionRawDataset.csv}) contiene \textbf{25.976 instancias y 25 variables}:
+
+\begin{itemize}
+  \item dos identificadores sin valor predictivo (\code{Unnamed: 0} e \code{id});
+  \item cuatro variables categóricas del pasajero y del billete: \code{Gender}, \code{Customer Type} (leal o no), \code{Type of Travel} (negocios o personal) y \code{Class} (\emph{Business}, \emph{Eco}, \emph{Eco Plus});
+  \item dos variables numéricas del pasajero y del vuelo: \code{Age} y \code{Flight Distance};
+  \item catorce valoraciones de servicios en escala 0--5 (wifi a bordo, embarque online, comodidad del asiento, entretenimiento, limpieza, etc.);
+  \item dos retrasos en minutos (\code{Departure Delay} y \code{Arrival Delay});
+  \item la variable objetivo \code{satisfaction}.
+\end{itemize}
+
+\subsection{Preparación de los datos}
+
+La preparación se hace con el notebook \code{PreparingSatisfactionDataset.ipynb}, del que solo se han cambiado las rutas de los ficheros de entrada y salida para adaptarlas a la estructura del repositorio. Su ejecución lleva a las siguientes conclusiones:
+
+\begin{itemize}
+  \item \textbf{Valores ausentes.} Solo \code{Arrival Delay in Minutes} tiene valores nulos: 83 instancias (0,3\,\%). Al ser tan pocas se eliminan, y quedan \textbf{25.893 instancias}.
+  \item \textbf{Identificadores.} Se eliminan \code{Unnamed: 0} e \code{id}.
+  \item \textbf{Valores atípicos.} Los diagramas de caja muestran colas largas en \code{Flight Distance} y en los retrasos. La distancia se recorta a 3.700 millas y ambos retrasos a 30 minutos. El texto del notebook menciona un umbral de 180 minutos para los retrasos, pero el código aplica 30; se ha respetado el código. Tras el recorte, los dos retrasos quedan prácticamente incorrelados con la satisfacción (figura~\ref{fig:correlations}), así que esta decisión tiene poco efecto en el modelo.
+  \item \textbf{Variables categóricas.} Ninguna tiene orden natural, así que se codifican con \emph{one-hot} sin eliminar ninguna categoría (\code{drop\_first=False}). Resultan 27 atributos de entrada, entre ellos pares complementarios (p.\,ej. \code{Gender\_female} y \code{Gender\_male}). Esta redundancia no perjudica a una red entrenada por descenso de gradiente y se mantiene.
+  \item \textbf{Distribución de clases.} 14.528 pasajeros no satisfechos (56,1\,\%) frente a 11.365 satisfechos (43,9\,\%). El desbalance es moderado: el clasificador que siempre predice la clase mayoritaria tiene un 43,9\,\% de error, y la accuracy es una métrica adecuada sin reponderar las clases.
+  \item \textbf{Composición de la muestra.} Predominan los clientes leales (21.111 frente a 4.782) y los viajes de negocios (17.980 frente a 7.913). Por clase hay 12.457 pasajeros en \emph{Business}, 11.524 en \emph{Eco} y 1.912 en \emph{Eco Plus}. El género está equilibrado.
+  \item \textbf{Escalado.} Todos los atributos se escalan con min-max al intervalo $[0,1]$. Quedan en el mismo rango, pero no centrados: sus medias van de 0,1 a 0,9. Sobre estos ficheros, el proceso de diseño añade una estandarización con media y desviación de entrenamiento (sección~\ref{sec:baselines}).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{target_correlations_train}
+  \caption{Correlación de cada atributo con la satisfacción, calculada solo sobre la partición de entrenamiento para no usar información de validación ni de test.}
+  \label{fig:correlations}
+\end{figure}
+
+La figura~\ref{fig:correlations} resume la relación lineal de cada atributo con la variable objetivo. Los más correlacionados son viajar en clase \emph{Business} (0,50), la valoración del embarque online (0,50), viajar por negocios (0,46), el entretenimiento a bordo (0,40) y la comodidad del asiento (0,35). En el extremo opuesto, viajar en clase \emph{Eco} o por motivos personales se asocia a la insatisfacción ($-0{,}45$). El género, la ubicación de la puerta de embarque y los retrasos tienen correlación prácticamente nula. Como muchas variables tienen correlaciones moderadas, cabe esperar que un modelo lineal resuelva buena parte del problema pero no todo, que es justo lo que confirma el primer experimento (sección~\ref{sec:baselines}).
+
+\paragraph{Dos aspectos de la preparación que afectan al diseño experimental.}
+\begin{enumerate}
+  \item El notebook \textbf{baraja las instancias sin semilla}, de modo que cada ejecución genera los ficheros en un orden distinto y, con él, particiones distintas. Para que todos los experimentos sean comparables, los ficheros generados se han \emph{congelado}: se versionan junto con su huella SHA-256, y el código aborta si detecta que han cambiado.
+  \item El escalado min-max se calcula sobre \textbf{todo el conjunto antes de particionar}, de modo que en principio el entrenamiento podría \enquote{ver} los extremos de validación y test. Se ha comprobado que el mínimo y el máximo de los 27 atributos en la partición de entrenamiento son exactamente 0 y 1: el escalado coincide con uno ajustado solo en entrenamiento y no hay fuga de información apreciable.
+\end{enumerate}
+
+\subsection{Particiones y organización del trabajo}
+
+Los datos preparados se dividen de forma estratificada (semilla 42) en tres particiones:
+
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Partición & Instancias & \% satisfechos & Uso \\
+\midrule
+Entrenamiento & 20.714 & 43,89 & ajuste de pesos \\
+Validación (\emph{dev}) & 2.589 & 43,88 & diagnóstico y selección de modelos \\
+Prueba final (\emph{test}) & 2.590 & $\approx$43,9\textsuperscript{a} & una única evaluación del modelo final \\
+\bottomrule
+\end{tabular}
+
+{\footnotesize \textsuperscript{a} Valor garantizado por la estratificación; las etiquetas de test no se han consultado.}
+\end{center}
+
+Los índices de cada partición se guardan en el repositorio. El código impide cargar el conjunto de test fuera del notebook de evaluación final y deja constancia en el registro de cada acceso. Todo el proceso de diseño de la sección~\ref{sec:design} usa exclusivamente entrenamiento y validación.

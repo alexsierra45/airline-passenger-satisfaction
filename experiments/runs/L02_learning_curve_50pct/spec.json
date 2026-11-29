@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "exp_id": "L02",
+    "name": "learning_curve_50pct",
+    "cycle": 4,
+    "phase": "diagnostic",
+    "parent": "E17",
+    "diagnosis": "E17 ya no tiene sesgo ni varianza destacables; se comprueba si el error restante depende de los datos.",
+    "hypothesis": "Si el error restante se debe a la falta de datos, el error de validación bajará de forma sostenida al aumentar el tamaño del entrenamiento.",
+    "change": "Misma configuración que E17 entrenada con el 50% del conjunto de entrenamiento.",
+    "model": {
+      "hidden_units": [
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 0.5
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "233008d0dec3a614",
+  "changed_fields": [
+    {
+      "field": "train.train_fraction",
+      "from": 1.0,
+      "to": 0.5
+    }
+  ]
+}

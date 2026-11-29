@@ -1,0 +1,59 @@
+% ---------------------------------------------------------------------------
+% Preamble - compiles with pdflatex (Overleaf default), standard packages only
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\spanishdeactivate{<>} % babel-spanish activa < y >, que forest/TikZ usan en sus opciones (edge={->})
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{placeins} % \FloatBarrier: mantiene las figuras de cada paso junto a su texto
+% Columna flexible alineada a la izquierda. Se define aquí, en el preámbulo, porque
+% su especificación usa '>' y babel-spanish lo activa dentro del documento.
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{csquotes}
+\usepackage[edges]{forest}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.4em}
+
+% Marks content still to be written (search for it before submitting).
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[PENDIENTE:} #1\textbf{]}}}
+
+% Inline code / identifiers
+\newcommand{\code}[1]{\texttt{#1}}
+
+\lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single, columns=fullflexible}
+
+% --- Cover data (fill in) ---------------------------------------------------
+\newcommand{\reporttitle}{Construcción de una red de neuronas profunda para predecir la satisfacción de los pasajeros de una aerolínea}
+\newcommand{\coursename}{Redes de neuronas artificiales y \emph{reinforcement learning}}
+\newcommand{\assignment}{Práctica de los Temas 1 y 2}
+\newcommand{\degree}{\pending{titulación}}
+\newcommand{\groupnumber}{\pending{nº de grupo}}
+% \pending no admite \\ en su argumento: un \pending por línea.
+\newcommand{\authors}{%
+  \pending{Nombre Apellido 1} \\
+  \pending{Nombre Apellido 2}%
+}
+\newcommand{\emails}{%
+  \pending{correo1@alumnos.upm.es} \\
+  \pending{correo2@alumnos.upm.es}%
+}
+\newcommand{\reportdate}{4 de diciembre de 2026}

@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "exp_id": "E18",
+    "name": "128x2_dropout04",
+    "cycle": 4,
+    "phase": "variance",
+    "parent": "E17",
+    "diagnosis": "Se comprueba si la red ancha admite más regularización.",
+    "hypothesis": "Con el doble de neuronas, un dropout mayor podría bajar algo más la varianza.",
+    "change": "Dropout 0,3 → 0,4.",
+    "model": {
+      "hidden_units": [
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.4,
+      "l2": 0.0001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "a49ef99bd7a7c1be",
+  "changed_fields": [
+    {
+      "field": "model.dropout",
+      "from": 0.3,
+      "to": 0.4
+    }
+  ]
+}

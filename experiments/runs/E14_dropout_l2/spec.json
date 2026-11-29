@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "exp_id": "E14",
+    "name": "dropout_l2",
+    "cycle": 3,
+    "phase": "variance",
+    "parent": "E10",
+    "diagnosis": "E10 todavía tiene algo de varianza.",
+    "hypothesis": "Dropout y L2 actúan de forma distinta; una L2 suave podría sumarse sin quitar demasiada capacidad.",
+    "change": "Se añade L2 con λ = 1e-4.",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.3,
+      "l2": 0.0001,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "35b0346d6c0bca70",
+  "changed_fields": [
+    {
+      "field": "model.l2",
+      "from": 0.0,
+      "to": 0.0001
+    }
+  ]
+}

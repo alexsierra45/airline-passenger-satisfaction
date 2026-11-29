@@ -1,0 +1,52 @@
+{
+  "spec": {
+    "exp_id": "E13",
+    "name": "64x2_early_stopping",
+    "cycle": 2,
+    "phase": "variance",
+    "parent": "E05",
+    "diagnosis": "E05 ([64,64]) memoriza: error de train muy por debajo del 3 % y varianza alta.",
+    "hypothesis": "Si la pérdida de dev empieza a subir durante el entrenamiento, parar antes evita la memorización.",
+    "change": "Early stopping (paciencia 15 épocas, máximo 300, recupera los mejores pesos).",
+    "model": {
+      "hidden_units": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0,
+      "input_normalization": "standardize"
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 300,
+      "early_stopping_patience": 15,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "b0d73227c812ce14",
+  "changed_fields": [
+    {
+      "field": "train.epochs",
+      "from": 100,
+      "to": 300
+    },
+    {
+      "field": "train.early_stopping_patience",
+      "from": null,
+      "to": 15
+    }
+  ]
+}

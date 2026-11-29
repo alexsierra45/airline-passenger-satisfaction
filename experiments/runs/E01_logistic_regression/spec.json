@@ -1,0 +1,37 @@
+{
+  "spec": {
+    "exp_id": "E01",
+    "name": "logistic_regression",
+    "cycle": 0,
+    "phase": "baseline",
+    "parent": null,
+    "diagnosis": "Sin modelo previo; la clase mayoritaria da un 43,9 % de error.",
+    "hypothesis": "Un modelo lineal debería explicar buena parte del problema, pero lejos del 3 %.",
+    "change": "Red sin capas ocultas (regresión logística).",
+    "model": {
+      "hidden_units": [],
+      "activation": "relu",
+      "initializer": "he_normal",
+      "batch_norm": false,
+      "dropout": 0.0,
+      "l2": 0.0
+    },
+    "train": {
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "epochs": 100,
+      "early_stopping_patience": null,
+      "train_fraction": 1.0
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "config_hash": "3e204710993a72c6",
+  "changed_fields": []
+}
