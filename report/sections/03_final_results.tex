@@ -1,11 +1,42 @@
 \section{Resultados finales}
 \label{sec:final}
 
-\pending{Esta sección se completa tras congelar el modelo final (\code{experiments/final\_spec.json}) y ejecutar una única vez \code{notebooks/03\_final\_evaluation.ipynb}. Ese notebook genera la tabla \code{tables/final\_results.tex} y las figuras \code{final\_model\_training\_curves.pdf} y \code{final\_confusion\_matrix.pdf}.}
+\pending{Las subsecciones de curvas de entrenamiento y evaluación sobre el conjunto de prueba (así como la semilla y la época final de la tabla~\ref{tab:final-model}) se completan tras congelar el modelo final (\code{experiments/final\_spec.json}) y ejecutar una única vez \code{notebooks/03\_final\_evaluation.ipynb}, que genera \code{tables/final\_results.tex}, \code{final\_model\_training\_curves.pdf} y \code{final\_confusion\_matrix.pdf}.}
 
 \subsection{Red de neuronas final}
 
-\pending{Arquitectura e hiperparámetros del modelo final: capas, neuronas, activaciones, inicialización, regularización, optimizador, tasa de aprendizaje, tamaño de \emph{batch}, número de épocas, semilla y número de parámetros, con la justificación de por qué se elige frente a los demás candidatos.}
+El modelo seleccionado al concluir el proceso de diseño es la configuración \textbf{E17}: un perceptrón multicapa completamente conectado con entrada estandarizada, dos capas ocultas de 128 neuronas y regularización combinada (\emph{dropout}, penalización L2 y \emph{early stopping}). La tabla~\ref{tab:final-model} recoge su arquitectura y todos sus hiperparámetros.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+Elemento & Configuración de E17 \\
+\midrule
+Entrada & 27 atributos preparados en $[0,1]$, seguidos de una capa \code{Normalization} adaptada únicamente con la media y la varianza del conjunto de entrenamiento \\
+Capas ocultas & 2 capas densas de 128 neuronas (\code{[128,128]}) \\
+Activación oculta e inicialización & ReLU con inicialización He normal (\code{he\_normal}) \\
+Capa de salida & 1 neurona densa con activación sigmoide \\
+Regularización & \emph{Dropout} de 0,3 tras cada capa oculta; L2 ($\lambda = 10^{-4}$) en los pesos de las capas ocultas y de salida; sin \emph{batch normalization} \\
+Función de pérdida y métrica & Entropía cruzada binaria (\code{binary\_crossentropy}) y acierto binario (\code{binary\_accuracy}) \\
+Optimizador y tasa de aprendizaje & Adam con tasa de aprendizaje constante $10^{-3}$ \\
+Tamaño de \emph{batch} & 64 \\
+Épocas y parada temprana & Máximo 300 épocas con \emph{early stopping} sobre \code{val\_loss} (paciencia 15 y restauración de mejores pesos; \pending{épocas ejecutadas y mejor época del entrenamiento final}) \\
+Semilla del entrenamiento final & \pending{semilla elegida al congelar E17} \\
+Número de parámetros & 20.280 totales: 20.225 entrenables ($27\times 128 + 128 = 3.584$, $128\times 128 + 128 = 16.512$ y $128\times 1 + 1 = 129$) y 55 no entrenables de la capa de estandarización \\
+\bottomrule
+\end{tabularx}
+\caption{Arquitectura e hiperparámetros del modelo final seleccionado (E17).}
+\label{tab:final-model}
+\end{table}
+
+\paragraph{Justificación de la elección.} Entre los 18 modelos evaluados sobre el conjunto de validación (tabla~\ref{tab:experiments}), E17 obtiene el menor error medio de validación (\textbf{3,58 $\pm$ 0,22\,\%} en cinco repeticiones) con el mejor compromiso entre sesgo y varianza:
+\begin{itemize}
+  \item \textbf{Frente a redes sin regularizar} (E05 \code{[64,64]} con 6,23\,\% y E06 \code{[128,128]} con 5,77\,\%): la combinación de \emph{dropout}, L2 suave y \emph{early stopping} elimina el sobreajuste y reduce en más de 2\,pp el error de validación.
+  \item \textbf{Frente a la red más estrecha regularizada} (E16 \code{[64,64]} con 3,73\,\% en validación y 3,41\,\% en entrenamiento): ampliar la anchura a \code{[128,128]} recupera capacidad y devuelve el error de entrenamiento al nivel del 3\,\% de referencia (2,93 $\pm$ 0,13\,\%, sesgo de $-0{,}07$\,pp), manteniendo controlada la varianza ($+0{,}65$\,pp).
+  \item \textbf{Frente a más regularización o mayor complejidad:} aumentar el \emph{dropout} a 0,4 (E18, 3,67\,\%) no mejora a E17, y la curva de aprendizaje (L01--L03, figura~\ref{fig:learning-curve}) indica que el error restante está limitado por la cantidad de datos de entrenamiento disponibles y no por falta de capacidad del modelo.
+\end{itemize}
 
 \subsection{Evolución del acierto durante el entrenamiento}
 
