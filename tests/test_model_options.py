@@ -1,5 +1,4 @@
 import json
-from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -27,18 +26,10 @@ def test_config_hashes_of_registered_runs_are_stable():
     TrainConfig(optimizer="adamw", weight_decay=1e-2),
     TrainConfig(optimizer="sgd", learning_rate=1e-2),
     TrainConfig(optimizer="rmsprop"),
-    TrainConfig(lr_decay_rate=0.97),
 ])
 def test_optimizer_options_build(train_cfg):
-    model = build_mlp(ModelConfig(hidden_units=(4,)), train_cfg, input_dim=3, steps_per_epoch=10)
+    model = build_mlp(ModelConfig(hidden_units=(4,)), train_cfg, input_dim=3)
     assert model.count_params() > 0
-
-
-def test_lr_decay_is_per_epoch_staircase():
-    opt = make_optimizer(TrainConfig(lr_decay_rate=0.5), steps_per_epoch=10)
-    schedule = opt.learning_rate if callable(opt.learning_rate) else opt._learning_rate
-    assert float(schedule(9)) == pytest.approx(1e-3)
-    assert float(schedule(10)) == pytest.approx(5e-4)
 
 
 def test_weight_decay_requires_adamw():

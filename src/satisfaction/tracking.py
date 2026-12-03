@@ -159,27 +159,6 @@ def log_note(
         )
 
 
-def log_decision(
-    exp_id: str,
-    conclusion: str,
-    next_step: str,
-    registry: Registry | None = None,
-    show: bool = True,
-) -> None:
-    """Record what was learnt from ``exp_id`` and what will be tried next."""
-    registry = registry or default_registry()
-    if registry.latest("run", exp_id=exp_id) is None:
-        raise KeyError(f"{exp_id} has no registered run; train it before concluding on it")
-    record, status = registry.log_idempotent(
-        "decision", {"exp_id": exp_id}, {"conclusion": conclusion, "next_step": next_step}
-    )
-    if show:
-        show_markdown(
-            f"**Conclusión {exp_id}** *({_status_suffix(status, record['revision'])})*: {conclusion}\n\n"
-            f"**Siguiente paso:** {next_step}"
-        )
-
-
 def iter_runs(registry: Registry | None = None) -> Iterable[dict[str, Any]]:
     """Latest ``run`` event per experiment, in first-registration order.
 

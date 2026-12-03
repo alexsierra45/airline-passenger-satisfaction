@@ -26,7 +26,6 @@ PHASE_LABELS = {
     "bias": "Sesgo",
     "variance": "Varianza",
     "diagnostic": "Diagnóstico",
-    "selection": "Selección",
 }
 
 CYCLE_PURPOSE = {
@@ -35,7 +34,6 @@ CYCLE_PURPOSE = {
     "bias": "reducción de sesgo",
     "variance": "reducción de varianza",
     "diagnostic": "diagnóstico",
-    "selection": "selección del modelo final",
 }
 
 
@@ -200,7 +198,6 @@ PHASE_TREE_STYLE = {
     "bias": "fill=blue!15",
     "variance": "fill=orange!25",
     "diagnostic": "fill=white, dashed",
-    "selection": "fill=violet!15",
 }
 
 
@@ -339,7 +336,7 @@ def export_logbook(registry: Registry | None = None) -> None:
         "# Bitácora del proceso de diseño",
         "",
         "> Generada automáticamente desde `experiments/registry.jsonl` con `make report`. No editar a mano: "
-        "cualquier cambio se registra desde los notebooks (`log_note`, `log_decision`, `run_experiment`).",
+        "cualquier cambio se registra desde los notebooks (`run_experiment` y las celdas Markdown de notas y conclusiones).",
         "",
         "## Notas del proyecto",
         "",

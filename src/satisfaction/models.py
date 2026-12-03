@@ -8,29 +8,15 @@ from keras import layers, regularizers
 from .specs import ModelConfig, TrainConfig
 
 
-def make_optimizer(train_cfg: TrainConfig, steps_per_epoch: int = 1) -> keras.optimizers.Optimizer:
-    """Optimizer with optional exponential learning-rate decay.
-
-    The decay is applied once per epoch (``staircase``):
-    ``lr_k = lr_0 * rate ** floor(k / steps_per_epoch)``.
-    """
+def make_optimizer(train_cfg: TrainConfig) -> keras.optimizers.Optimizer:
     name = train_cfg.optimizer.lower()
     lr = train_cfg.learning_rate
-    if train_cfg.lr_decay_rate is not None:
-        lr = keras.optimizers.schedules.ExponentialDecay(
-            initial_learning_rate=train_cfg.learning_rate,
-            decay_steps=steps_per_epoch,
-            decay_rate=train_cfg.lr_decay_rate,
-            staircase=True,
-        )
     if train_cfg.weight_decay and name != "adamw":
         raise ValueError("weight_decay solo se usa con optimizer='adamw'")
     if name == "adam":
         return keras.optimizers.Adam(learning_rate=lr)
     if name == "adamw":
         return keras.optimizers.AdamW(learning_rate=lr, weight_decay=train_cfg.weight_decay)
-    if name == "nadam":
-        return keras.optimizers.Nadam(learning_rate=lr)
     if name == "rmsprop":
         return keras.optimizers.RMSprop(learning_rate=lr)
     if name == "sgd":
@@ -39,7 +25,7 @@ def make_optimizer(train_cfg: TrainConfig, steps_per_epoch: int = 1) -> keras.op
 
 
 def build_mlp(model_cfg: ModelConfig, train_cfg: TrainConfig, input_dim: int, name: str = "mlp",
-              adapt_data=None, steps_per_epoch: int = 1) -> keras.Model:
+              adapt_data=None) -> keras.Model:
     """Fully connected network with a single sigmoid output unit.
 
     ``hidden_units=()`` yields logistic regression. With ``batch_norm`` each
@@ -78,7 +64,7 @@ def build_mlp(model_cfg: ModelConfig, train_cfg: TrainConfig, input_dim: int, na
 
     model = keras.Model(inputs, outputs, name=name)
     model.compile(
-        optimizer=make_optimizer(train_cfg, steps_per_epoch),
+        optimizer=make_optimizer(train_cfg),
         loss="binary_crossentropy",
         metrics=[keras.metrics.BinaryAccuracy(name="binary_accuracy")],
     )

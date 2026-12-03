@@ -119,16 +119,6 @@ def sync_notebook(path: Path, registry: Registry | None = None) -> dict[str, int
     return counts
 
 
-def note_markdown(note_id: str, kind: str, title: str, text: str) -> str:
-    """Markdown cell for a note, in the format ``parse_cell`` understands."""
-    return f"<!-- note: {note_id} kind={kind} -->\n#### {note_id} · {NOTE_KIND_LABELS[kind]} — {title}\n\n{text}"
-
-
-def decision_markdown(exp_id: str, conclusion: str, next_step: str) -> str:
-    """Markdown cell for a conclusion, in the format ``parse_cell`` understands."""
-    return f"<!-- decision: {exp_id} -->\n**Conclusión {exp_id}.** {conclusion}\n\n**Siguiente paso.** {next_step}"
-
-
 def sync_all(registry: Registry | None = None) -> dict[str, int]:
     total = {"new": 0, "revised": 0, "unchanged": 0}
     for path in DEFAULT_NOTEBOOKS:

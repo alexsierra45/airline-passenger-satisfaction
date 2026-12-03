@@ -10,7 +10,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # --- Data -----------------------------------------------------------------
 DATA_DIR = PROJECT_ROOT / "data"
-RAW_DATA_FILE = DATA_DIR / "raw" / "SatisfactionRawDataset.csv"
 PROCESSED_DIR = DATA_DIR / "processed"
 ATTRIBUTES_FILE = PROCESSED_DIR / "SatisfactionPreparedCleanAttributes.csv"
 CLASSES_FILE = PROCESSED_DIR / "SatisfactionBinaryEncodedClasses.csv"
