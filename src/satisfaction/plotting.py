@@ -90,8 +90,12 @@ def plot_learning_curves(
     histories: Sequence[pd.DataFrame],
     title: str,
     bayes_error: float = config.BAYES_ERROR,
+    best_epoch: int | None = None,
 ) -> plt.Figure:
-    """Accuracy and loss per epoch, mean ± std over seeds."""
+    """Accuracy and loss per epoch, mean ± std over seeds.
+
+    ``best_epoch`` marks the epoch whose weights early stopping restored.
+    """
     fig, (ax_acc, ax_loss) = plt.subplots(1, 2, figsize=(10, 3.6))
     _band(ax_acc, _stack(histories, "binary_accuracy"), TRAIN_COLOR, "Entrenamiento", scale=100)
     _band(ax_acc, _stack(histories, "val_binary_accuracy"), DEV_COLOR, "Validación (dev)", scale=100)
@@ -100,18 +104,22 @@ def plot_learning_curves(
     ax_acc.set_xlabel("Época")
     ax_acc.set_ylabel("Binary accuracy (%)")
     ax_acc.set_title("Acierto")
-    ax_acc.legend(loc="lower right")
 
     _band(ax_loss, _stack(histories, "loss"), TRAIN_COLOR, "Entrenamiento")
     _band(ax_loss, _stack(histories, "val_loss"), DEV_COLOR, "Validación (dev)")
     ax_loss.set_xlabel("Época")
     ax_loss.set_ylabel("Binary cross-entropy")
     ax_loss.set_title("Pérdida")
+    if best_epoch is not None:
+        for ax in (ax_acc, ax_loss):
+            ax.axvline(best_epoch, color=REFERENCE_COLOR, linestyle=":", linewidth=1.2,
+                       label=f"Pesos restaurados (época {best_epoch})")
     ax_loss.legend(loc="upper right")
+    ax_acc.legend(loc="lower right")
 
     n = len(histories)
-    fig.suptitle(f"{title}  ·  media ± desv. típica sobre {n} semilla{'s' if n > 1 else ''}",
-                 color=TEXT_PRIMARY, fontsize=11)
+    suffix = f"  ·  media ± desv. típica sobre {n} semillas" if n > 1 else ""
+    fig.suptitle(f"{title}{suffix}", color=TEXT_PRIMARY, fontsize=11)
     fig.tight_layout()
     return fig
 

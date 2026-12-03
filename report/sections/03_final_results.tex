@@ -1,8 +1,6 @@
 \section{Resultados finales}
 \label{sec:final}
 
-\pending{Las subsecciones de curvas de entrenamiento y evaluación sobre el conjunto de prueba (así como la semilla y la época final de la tabla~\ref{tab:final-model}) se completan tras congelar el modelo final (\code{experiments/final\_spec.json}) y ejecutar una única vez \code{notebooks/03\_final\_evaluation.ipynb}, que genera \code{tables/final\_results.tex}, \code{final\_model\_training\_curves.pdf} y \code{final\_confusion\_matrix.pdf}.}
-
 \subsection{Red de neuronas final}
 
 El modelo seleccionado al concluir el proceso de diseño es la configuración \textbf{E17}: un perceptrón multicapa completamente conectado con entrada estandarizada, dos capas ocultas de 128 neuronas y regularización combinada (\emph{dropout}, penalización L2 y \emph{early stopping}). La tabla~\ref{tab:final-model} recoge su arquitectura y todos sus hiperparámetros.
@@ -22,8 +20,8 @@ Regularización & \emph{Dropout} de 0,3 tras cada capa oculta; L2 ($\lambda = 10
 Función de pérdida y métrica & Entropía cruzada binaria (\code{binary\_crossentropy}) y acierto binario (\code{binary\_accuracy}) \\
 Optimizador y tasa de aprendizaje & Adam con tasa de aprendizaje constante $10^{-3}$ \\
 Tamaño de \emph{batch} & 64 \\
-Épocas y parada temprana & Máximo 300 épocas con \emph{early stopping} sobre \code{val\_loss} (paciencia 15 y restauración de mejores pesos; \pending{épocas ejecutadas y mejor época del entrenamiento final}) \\
-Semilla del entrenamiento final & \pending{semilla elegida al congelar E17} \\
+Épocas y parada temprana & Máximo 300 épocas con \emph{early stopping} sobre \code{val\_loss} (paciencia 15 y restauración de los mejores pesos). El entrenamiento final se detiene en la época 114 y conserva los pesos de la época 99 \\
+Semilla del entrenamiento final & 0, la repetición de E17 con menor error de validación (3,36\,\%) \\
 Número de parámetros & 20.280 totales: 20.225 entrenables ($27\times 128 + 128 = 3.584$, $128\times 128 + 128 = 16.512$ y $128\times 1 + 1 = 129$) y 55 no entrenables de la capa de estandarización \\
 \bottomrule
 \end{tabularx}
@@ -38,23 +36,34 @@ Número de parámetros & 20.280 totales: 20.225 entrenables ($27\times 128 + 128
   \item \textbf{Frente a más regularización o mayor complejidad:} aumentar el \emph{dropout} a 0,4 (E18, 3,67\,\%) no mejora a E17, y la curva de aprendizaje (L01--L03, figura~\ref{fig:learning-curve}) indica que el error restante está limitado por la cantidad de datos de entrenamiento disponibles y no por falta de capacidad del modelo.
 \end{itemize}
 
+\paragraph{Red que se evalúa.} Las cinco repeticiones de E17 solo se diferencian en la semilla, pero el modelo final es una única red. Se usa la semilla 0, la de menor error de validación. Como se ha elegido mirando la validación, su 3,36\,\% es algo optimista, y el error esperable de la configuración es la media de las cinco repeticiones, 3,58\,\%. La configuración y la semilla se congelan en \code{experiments/final\_spec.json} antes de cargar el conjunto de prueba. Después se reentrena la red, con el mismo resultado que en el proceso de diseño porque el entrenamiento es determinista, y se evalúa en test una única vez. Tras ver el resultado de test, el modelo ya no se modifica.
+
 \subsection{Evolución del acierto durante el entrenamiento}
 
-\pending{Figura \code{final\_model\_training\_curves} y comentario.}
-% \begin{figure}[htbp]
-%   \centering
-%   \includegraphics[width=\textwidth]{final_model_training_curves}
-%   \caption{Evolución del acierto y de la pérdida durante el entrenamiento del modelo final.}
-%   \label{fig:final-curves}
-% \end{figure}
+La figura~\ref{fig:final-curves} muestra el acierto y la pérdida del modelo final en cada época. Las dos curvas suben juntas y, a partir de la época 60, mejoran ya muy despacio, hasta rondar el 96,5\,\%. No hay sobreajuste visible: la pérdida de validación no vuelve a subir, sino que se queda plana. El \emph{early stopping} conserva los pesos de la época 99, la de menor pérdida de validación, y detiene el entrenamiento 15 épocas después. Durante el entrenamiento, el acierto de entrenamiento se mide con el \emph{dropout} activo (sección~\ref{sec:design}). Medido al final con la red completa, el error de entrenamiento es del 2,75\,\% (acierto del 97,25\,\%), en el nivel de referencia.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{final_model_training_curves}
+  \caption{Acierto (izquierda) y pérdida (derecha) por época del modelo final (E17, semilla 0) en entrenamiento y validación. La línea discontinua es el 97\,\% de acierto de referencia y la punteada, la época cuyos pesos restaura el \emph{early stopping}.}
+  \label{fig:final-curves}
+\end{figure}
 
 \subsection{Evaluación sobre el conjunto de prueba final}
 
-\pending{\code{\textbackslash input\{tables/final\_results\}}, figura \code{final\_confusion\_matrix} y análisis de la matriz de confusión: falsos positivos frente a falsos negativos, precisión, sensibilidad y especificidad, y comparación del error de test con el de validación y con el error Bayesiano.}
-% \input{tables/final_results}
-% \begin{figure}[htbp]
-%   \centering
-%   \includegraphics[width=0.55\textwidth]{final_confusion_matrix}
-%   \caption{Matriz de confusión del modelo final sobre el conjunto de prueba.}
-%   \label{fig:confusion}
-% \end{figure}
+La tabla~\ref{tab:final-results} recoge el resultado del modelo final sobre los 2.590 pasajeros del conjunto de prueba, y la figura~\ref{fig:confusion}, su matriz de confusión.
+
+\input{tables/final_results}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.5\textwidth]{final_confusion_matrix}
+  \caption{Matriz de confusión del modelo final sobre el conjunto de prueba. Entre paréntesis, el porcentaje sobre los pasajeros de cada clase real.}
+  \label{fig:confusion}
+\end{figure}
+
+\paragraph{Error de test.} El error en test es del \textbf{4,21\,\%} (acierto del 95,79\,\%). Queda 0,85\,pp por encima del error de validación de esta red (3,36\,\%) y 0,63\,pp por encima de la media de E17 (3,58\,\%). Con 2.590 pasajeros, un error medido en test tiene una incertidumbre de unas $\pm$0,4\,pp solo por qué pasajeros han caído en ese conjunto, y lo mismo ocurre con la validación. Una diferencia de este tamaño, por tanto, cabe dentro de esa variación. Además, el 3,36\,\% era optimista por haber elegido la semilla en validación. No hay indicios de que el modelo se haya ajustado en exceso al conjunto de validación durante el diseño.
+
+\paragraph{Tipos de error.} De los 109 errores, 78 son falsos negativos (pasajeros satisfechos que la red da por insatisfechos) y 31, falsos positivos. Por eso la sensibilidad (93,14\,\%) es menor que la especificidad (97,87\,\%), mientras que la precisión es alta (97,16\,\%): cuando la red predice \enquote{satisfecho} casi siempre acierta, pero se le escapa un 6,9\,\% de los satisfechos. Es la misma asimetría que mostraba el análisis de errores en validación (tabla~\ref{tab:error-profiles}): la red falla sobre todo con pasajeros satisfechos cuyo perfil, viaje personal en clase económica, suele corresponder a pasajeros insatisfechos.
+
+\paragraph{Comparación con la referencia.} El acierto en test (95,79\,\%) queda 1,2\,pp por debajo del 97\,\% de referencia. En validación, E17 no tenía sesgo ni varianza destacables, y la curva de aprendizaje (figura~\ref{fig:learning-curve}) mostraba que el error seguía bajando al añadir datos. La distancia restante se explica mejor por la cantidad de datos de entrenamiento que por la arquitectura.

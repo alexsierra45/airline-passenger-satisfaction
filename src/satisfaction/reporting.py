@@ -40,7 +40,7 @@ CYCLE_PURPOSE = {
 def cycle_title(cycle: int, runs: list[dict]) -> str:
     """'Ciclo 2 — reducción de sesgo' from the phases of the cycle's runs."""
     phases = [r["phase"] for r in runs]
-    main = max(set(phases), key=phases.count)
+    main = max(dict.fromkeys(phases), key=phases.count)  # ties: first phase of the cycle
     return f"Ciclo {cycle} --- {CYCLE_PURPOSE[main]}"
 
 _LATEX_ESCAPES = {

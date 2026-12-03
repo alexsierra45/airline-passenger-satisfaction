@@ -34,6 +34,12 @@ La red [64,64] con dropout (4,06 %) generaliza claramente mejor que la red simpl
 
 El 2,6 % de dev se falla en las 5 repeticiones y otro 2,6 % solo en algunas, casos frontera que dependen de la inicialización. Solo el 0,5 % se falla siempre y con mucha seguridad, y la mayoría de los errores tienen probabilidades cercanas a 0,5: la red duda, y hay pocos casos que parezcan etiquetas mal puestas. Los falsos negativos (43) son pasajeros satisfechos que viajan sobre todo por motivos personales y casi nunca en Business, un perfil que suele estar insatisfecho; lo que los distingue son las buenas valoraciones del wifi y del embarque online. Los falsos positivos (23) son viajeros de negocios, un perfil que suele salir satisfecho, que no lo estaban aunque sus valoraciones se parecen a las de los satisfechos. La red no falla al azar: falla con los pasajeros que se salen del comportamiento típico de su grupo, y para aprender esas excepciones harían falta más ejemplos de ellas.
 
+### FINAL · Decisión de diseño — Modelo final congelado: E17 (semilla 0)
+
+*2026-12-03T10:37:50+01:00*
+
+E17 tiene el menor error de validación medio (3,58 ± 0,22 % en 5 repeticiones) sin sesgo ni varianza destacables; E18 (más dropout) no lo mejora y la curva de aprendizaje indica que el error restante depende de la cantidad de datos. Se entrena con la semilla 0, la repetición con menor error de validación (3,36 %).
+
 ## Experimentos
 
 ### E01 · logistic_regression
@@ -520,4 +526,4 @@ El 2,6 % de dev se falla en las 5 repeticiones y otro 2,6 % solo en algunas, cas
 
 ## Accesos al conjunto de test
 
-- Ninguno (el test sigue intacto).
+- 2026-12-03T10:38:29+01:00: Evaluación final de E17 (semilla 0)

@@ -71,7 +71,7 @@ Para añadir un experimento, se añade una celda en `02_model_development.ipynb`
 
 ## Estado actual
 
-Proceso de diseño completado sobre train/dev con 18 experimentos (E01–E18): líneas base, estandarización de entradas, capacidad y optimizadores (Adam, SGD con momentum, RMSprop), regularización (dropout, L2, AdamW, early stopping) y su combinación, además de un análisis de errores en dev. El modelo propuesto es **E17**: `[128, 128]` ReLU, entrada estandarizada con μ y σ de train, dropout 0,3, L2 1e-4, Adam 1e-3, batch 64 y early stopping (paciencia 15, máximo 300 épocas), con un error de dev de 3,58 ± 0,22 % sobre 5 repeticiones. El conjunto de test **no se ha utilizado**. Falta congelar el modelo (`freeze_final_spec`) y ejecutar `notebooks/03_final_evaluation.ipynb` una única vez.
+Proceso de diseño completado sobre train/dev con 18 experimentos (E01–E18): líneas base, estandarización de entradas, capacidad y optimizadores (Adam, SGD con momentum, RMSprop), regularización (dropout, L2, AdamW, early stopping) y su combinación, además de un análisis de errores en dev. El modelo propuesto es **E17**: `[128, 128]` ReLU, entrada estandarizada con μ y σ de train, dropout 0,3, L2 1e-4, Adam 1e-3, batch 64 y early stopping (paciencia 15, máximo 300 épocas), con un error de dev de 3,58 ± 0,22 % sobre 5 repeticiones. El modelo final se ha congelado con la semilla 0 (`experiments/final_spec.json`) y se ha evaluado **una única vez** en test con `notebooks/03_final_evaluation.ipynb`: **4,21 % de error** (95,79 % de acierto; precisión 97,16 %, sensibilidad 93,14 %, especificidad 97,87 %). Resultados en `experiments/final_results.json` y pesos en `models/final_model.keras`. El modelo no se modifica tras ver el test.
 
 ## Memoria (Overleaf)
 

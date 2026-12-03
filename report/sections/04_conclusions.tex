@@ -1,9 +1,7 @@
 \section{Conclusiones}
 \label{sec:conclusions}
 
-\pending{Completar con el resultado en test.}
-
-Partiendo de una regresión logística (13,6\,\% de error en validación), el proceso de diagnóstico de sesgo y varianza ha llevado a una red de dos capas de 128 neuronas con un 3,58\,\% de error en validación, cerca del 3\,\% de referencia. Los pasos que más han aportado han sido:
+Partiendo de una regresión logística (13,6\,\% de error en validación), el proceso de diagnóstico de sesgo y varianza ha llevado a una red de dos capas de 128 neuronas con un 3,58\,\% de error en validación, cerca del 3\,\% de referencia. Evaluada una única vez en el conjunto de prueba, la red final tiene un \textbf{4,21\,\%} de error (95,79\,\% de acierto). Los pasos que más han aportado han sido:
 \begin{itemize}
   \item estandarizar las entradas, que mejora el entrenamiento desde el primer modelo;
   \item ajustar el tamaño de la red: el sesgo dependía de la capacidad, no del optimizador, ya que SGD con momentum y RMSprop no mejoraron a Adam;
@@ -14,4 +12,4 @@ Repetir cada entrenamiento cinco veces ha permitido distinguir las mejoras reale
 
 El análisis de errores muestra que el modelo falla sobre todo con pasajeros satisfechos de perfil \enquote{atípico}, que viajan por motivos personales en clase económica. La curva de aprendizaje indica que el error restante se debe sobre todo a la cantidad de datos: el error de validación sigue bajando al aumentar el conjunto de entrenamiento, así que más datos serían la vía más directa de mejora.
 
-\pending{Resultado en test y comparación con el error de validación y con el 3\,\% de referencia.}
+El error de test queda algo por encima del de validación, pero la diferencia es del orden de la variación que cabe esperar por el tamaño de los conjuntos, así que la estimación hecha durante el diseño se confirma. En test, como en validación, la mayoría de los errores son pasajeros satisfechos clasificados como insatisfechos (78 frente a 31). La distancia de 1,2\,pp que queda hasta el 97\,\% de referencia no apunta a la arquitectura: con más datos de entrenamiento, o con información adicional sobre los pasajeros de perfil atípico, es donde cabe esperar la siguiente mejora.
