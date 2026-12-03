@@ -7,7 +7,7 @@
 
 \paragraph{Diagnóstico.} El proceso sigue el ciclo habitual de diagnóstico de sesgo y varianza~\cite{ng_mlyearning}. Para cada modelo se comparan el error de entrenamiento y el de validación con el error de referencia del 3\,\%:
 \begin{align*}
-\text{sesgo} &= E_{\text{train}} - 3\,\%, &
+\text{sesgo} &= E_{\text{train}} - 3\text{\,\%}, &
 \text{varianza} &= E_{\text{dev}} - E_{\text{train}}.
 \end{align*}
 En las gráficas de barras, la distancia entre la línea discontinua (3\,\%) y la barra azul (entrenamiento) es el sesgo, y la distancia entre la barra azul y la naranja (validación), la varianza.
@@ -136,7 +136,7 @@ En las curvas de E03 ambos errores siguen bajando a la par, por encima del 3\,\%
 \begin{itemize}
   \item El \emph{dropout} baja el error de validación del 6,23 al 4,06\,\%, y su error de entrenamiento vuelve a estar cerca del 3\,\%. Es también claramente mejor que la red simple \code{[64]} (4,90\,\%).
   \item La L2 y AdamW quedan en torno al 4,6\,\%: reducen la varianza, pero la L2 lo hace a costa de sesgo.
-  \item El \emph{early stopping} para hacia la época 21, demasiado pronto, y se queda en el 5,02\,\%.
+  \item El \emph{early stopping} restaura los mejores pesos hacia la época 21 (deteniendo el entrenamiento 15 épocas después, en la 36), demasiado pronto, y se queda en el 5,02\,\%.
   \item Las curvas de E10 ya no muestran la subida del error de validación que tenía E05.
 \end{itemize}
 
@@ -257,7 +257,7 @@ Una vez elegido el modelo, conviene entender qué ejemplos de validación sigue 
   \label{fig:errors}
 \end{figure}
 
-\paragraph{¿A quién se equivoca?} La tabla~\ref{tab:error-profiles} compara los errores que se cometen siempre con los pasajeros bien clasificados.
+\paragraph{¿Con quién se equivoca?} La tabla~\ref{tab:error-profiles} compara los errores que se cometen siempre con los pasajeros bien clasificados.
 \begin{itemize}
   \item \textbf{Falsos negativos (43): pasajeros satisfechos que la red da por insatisfechos.} Dos de cada tres viajan por motivos personales y casi ninguno vuela en \emph{Business}, un perfil que en los datos suele estar insatisfecho. Lo que los distingue son las buenas valoraciones del wifi y del embarque online, más altas que las de los insatisfechos. La red ha aprendido el patrón general del grupo y falla con la minoría que lo contradice.
   \item \textbf{Falsos positivos (23): pasajeros insatisfechos que la red da por satisfechos.} Todos viajan por negocios, un perfil que normalmente sale satisfecho, y sus valoraciones se parecen más a las de los satisfechos que a las de los insatisfechos.
